@@ -1,7 +1,7 @@
 # Agentic engineering programme: status
 
 Plan: [AGENTIC-PLAN.md](AGENTIC-PLAN.md). Handoff: [AGENTIC-HANDOFF.md](AGENTIC-HANDOFF.md).
-Last updated: 2026-12-05, branch `harness/a1` (stacked on `harness/agentic-setup`), baseline commit `1cfb2db`.
+Last updated: 2026-12-05, branch `harness/a2` (stacked on `harness/a1` `b689fad` and `harness/agentic-setup` `068e7cd`), baseline commit `1cfb2db`.
 
 ## States
 
@@ -27,7 +27,7 @@ Three things are tracked apart, because they are not the same:
 | --- | --- | --- | --- | --- | --- |
 | Setup | `IMPLEMENTED` | Plan, status, handoff, ADR-0057, ledger references (commit `068e7cd`) | n/a (docs only) | Owner review and merge pending | [Handoff](AGENTIC-HANDOFF.md) |
 | A1 Execution isolation | `IMPLEMENTED` | `harness/isolation/preflight.mjs` + 14 tests; preflight and all three live flags in `copilot-setup-steps.yml` (owner-approved) + workflow test; [ISOLATION.md](ISOLATION.md); ADR-0058; hard rule 9. All T2 checks pass apart from K-5 and K-8 (environment). | **Not verified.** Preflight on the owner's workstation: `UNSAFE` (Azure CLI token cache and account, Docker config, GitHub CLI sign-in). Setup workflow not yet run on GitHub. | Clean VM; Copilot CLI and VS Code sandbox settings; branch protection (none today); Agents secrets empty; owner checklist in ISOLATION.md section 10 | [Handoff](AGENTIC-HANDOFF.md), ADR-0058 |
-| A2 Lifecycle hooks | `NOT_STARTED` | None (F-4). `.github/hooks/**` has no tier rule (F-11). | Not verified | Folder trust for repository hooks; `tiers.json` approval | — |
+| A2 Lifecycle hooks | `IMPLEMENTED` | `.github/hooks/ccof-policy.json` (10 events); `harness/hooks/` policy (8 modules), adapter, trace, `policy.json`; 35 tests in 3 files; `agent-guardrails` T2 tier rule (owner-approved); [HOOKS.md](HOOKS.md); ADR-0059. Built under a recorded offline-only isolation exception. | **Not verified.** No live Copilot session was run (the exception forbade network and model traffic). Local `check` mode on the workstation: blockers `TASK_CONTEXT_MISSING`, `ISOLATION_UNSAFE`. | Folder trust; `.env.agent/task.json`; `disableAllHooks`/`disabledHooks` must stay off; VS Code `chat.useHooks`; cloud agent reads hooks only from the default branch | [Handoff](AGENTIC-HANDOFF.md), ADR-0059 |
 | A3 Trusted evaluation environment | `NOT_STARTED` | Base: `run-eval.mjs` grade and validate, `PROTECTED` list, five grader self-checks (2026-11-19). Gaps F-1, F-8, F-9. | Not verified | Choice of grading machine | — |
 | A4 Context engineering | `NOT_STARTED` | Base: repository instructions, 4 area files, 4 prompts, `tests/harness-guidance.test.ts`. Gaps F-10, F-12. | Not verified | Approval to extend the pinned area list | — |
 | A5 Custom agents and orchestration | `NOT_STARTED` | None (F-4). `.github/agents/**` has no tier rule (F-11). | Not verified | `tiers.json` approval; organisation agent policy | — |
@@ -45,5 +45,5 @@ Three things are tracked apart, because they are not the same:
 | OS sandbox for agent commands | **Available** in Copilot CLI and VS Code; **off** until the owner turns it on. |
 | Invariants | **Enforced** by tests (register, golden, scenarios, mutants); 3 known gaps (DEP-06, CLI-01, DOC-01). |
 | Tier checks on pull requests | **Run** by `harness.yml`, but **not required** on `main` (F-2). |
-| Command guard for agents | **Missing** (A2). |
+| Command guard for agents | **Implemented** as Copilot hooks (A2); returns deny or ask, defers allow to the runtime. **Not verified** in a live runtime. Fails open on hook timeout and can be switched off by the user. |
 | Agent score | **Missing** (A7). |

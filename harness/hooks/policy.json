@@ -1,0 +1,44 @@
+{
+  "_readme": "CCOF agent hook policy data (agentic A2, ADR-0059, docs/harness/HOOKS.md). Read by harness/hooks/policy/*.mjs. Changing this file is a T2 change that only the owner approves; the hooks refuse agent writes to it. Globs are repository-relative ('**' any path, '*' one segment). A hook is a guard rail inside an isolated environment (ADR-0058), never the boundary itself.",
+  "version": 1,
+  "protectedPaths": [
+    "harness/invariants.json", "harness/tiers.json", "harness/mutants.json", "tests/golden/**",
+    ".github/workflows/**", ".ironclad/**",
+    "package.json", "package-lock.json", "admin/package.json", "admin/package-lock.json", "client/package.json", "client/package-lock.json",
+    ".github/hooks/**", "harness/hooks/**", "harness/isolation/**",
+    ".github/copilot-instructions.md", ".github/instructions/**", ".github/prompts/**", ".github/copilot/**",
+    ".claude/**", ".gitignore", ".git/**", ".env.agent/**",
+    "tests/fixtures/customer/**"
+  ],
+  "escalatePaths": ["config/rate-card.json"],
+  "generatedPaths": [
+    "dist/**", "admin/ui-dist/**", "admin/ui-dist-v3/**", "infra/quickstart/.generated/**", "deploy-package.zip",
+    "tests/fixtures/version-n-1/**"
+  ],
+  "customerDataPaths": [".env", ".env.*", ".env.*/**", ".staged-state/**", "**/*.pem", "**/*.pfx"],
+  "agentReadablePaths": [".env.agent/**", ".env.example"],
+  "credentialHomePaths": [
+    ".azure", ".Azure", ".IdentityService", ".ssh", ".aws", ".kube", ".docker", ".config/gh", ".config/gcloud",
+    ".config/ClaudeGateway", ".copilot/settings.json", ".copilot/config.json", ".copilot/hooks", ".copilot/mcp-config.json",
+    ".gitconfig", ".git-credentials", ".netrc", ".npmrc"
+  ],
+  "credentialAppDataPaths": {
+    "APPDATA": ["GitHub CLI", "gcloud", "npm/etc/npmrc"],
+    "LOCALAPPDATA": ["ClaudeGateway", ".IdentityService", "Claude-3p"]
+  },
+  "copilotWritablePaths": ["session-state"],
+  "operatorScriptGlobs": [
+    "infra/**/*.ps1", "infra/**/*.psm1", "infra/**/*.sh",
+    "scripts/**/*.ps1", "scripts/**/*.psm1", "scripts/**/*.sh",
+    "admin/*.ps1", "admin/*.sh", "analytics/**/*.ps1",
+    "harness/customer/**", "harness/live/**"
+  ],
+  "testScriptGlobs": ["tests/**/*.ps1", "scripts/client/tests/**", "scripts/run-tests.ps1"],
+  "docsHosts": ["docs.github.com", "code.visualstudio.com", "learn.microsoft.com", "nodejs.org", "developer.mozilla.org", "github.blog"],
+  "deniedHosts": [
+    "management.azure.com", "*.management.azure.com", "login.microsoftonline.com", "login.windows.net", "graph.microsoft.com",
+    "*.azure-api.net", "*.openai.azure.com", "*.services.ai.azure.com", "*.cognitiveservices.azure.com", "*.azurewebsites.net",
+    "*.documents.azure.com", "*.vault.azure.net", "*.blob.core.windows.net", "*.ods.opinsights.azure.com",
+    "api.anthropic.com", "169.254.169.254", "168.63.129.16"
+  ]
+}

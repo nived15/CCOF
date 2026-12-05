@@ -1,5 +1,17 @@
 # Current work
 
+## Agentic A2: Copilot lifecycle hooks (2026-12-05)
+
+**Active packet:** A2 only, on branch `harness/a2` (stacked on `harness/a1`). State: `IMPLEMENTED`, not complete.
+Built under a **recorded offline-only isolation exception** (the A1 checklist is not done; the workstation preflight
+is `UNSAFE`): no `az`, no `gh`, no network except documentation, no push (ADR-0059).
+
+- `.github/hooks/ccof-policy.json` and `harness/hooks/`: runtime-independent policy, one adapter for the documented
+  Copilot hooks schema, allow-listed trace. 35 hook tests; three review rounds found 20 fail-open classes, all fixed
+  test-first. `harness/tiers.json`: new T2 rule `agent-guardrails` (owner-approved).
+- **Not verified:** discovery and enforcement in a live Copilot CLI, cloud agent or VS Code session.
+- **Owner:** the checklist in `docs/harness/HOOKS.md` section 7, on the clean VM, after the A1 checklist.
+
 ## Agentic A1: execution isolation (2026-12-05)
 
 **Active packet:** A1 only, on branch `harness/a1` (stacked on `harness/agentic-setup`). State: `IMPLEMENTED`, not

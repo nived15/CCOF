@@ -105,7 +105,9 @@ az bicep build --file <template.bicep> --stdout       # compile one template
 
 Work on the agent system (isolation, hooks, evals, context, custom agents) follows `docs/harness/AGENTIC-PLAN.md`,
 one phase at a time (ADR-0057). Start every session by reading `docs/harness/AGENTIC-HANDOFF.md`; record phase state
-in `docs/harness/AGENTIC-STATUS.md`, and update the handoff before you stop.
+in `docs/harness/AGENTIC-STATUS.md`, and update the handoff before you stop. Repository hooks in
+`.github/hooks/ccof-policy.json` check tool calls against an owner-written task in `.env.agent/task.json`; a refusal
+names a `CCOF <CODE>` explained in `docs/harness/HOOKS.md`. Do not try to work around a refusal; tell the owner.
 
 Requirements: Node.js 22, PowerShell 7, Azure CLI with Bicep, Python, .NET SDK (KQL checker).
 Keep `CCOF_LIVE_TESTS=0`. Source files stay under 400 lines and test files under 800 (`.ironclad/charter.json`).

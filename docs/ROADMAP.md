@@ -6,7 +6,8 @@ One phase at a time; each ends with a completion report and an updated [handoff]
 - [x] Setup: plan, status, handoff and ADR-0057 (no phase implemented).
 - [ ] A1 Execution isolation: implemented (preflight, setup workflow, guide, ADR-0058); waiting for the owner's
   verification checklist (`docs/harness/ISOLATION.md` section 10)
-- [ ] A2 Lifecycle hooks
+- [ ] A2 Lifecycle hooks: implemented (hook file, policy, adapter, trace, ADR-0059) under a recorded offline-only
+  isolation exception; runtime discovery and enforcement pending the owner's check (`docs/harness/HOOKS.md` section 7)
 - [ ] A3 Trusted evaluation environment
 - [ ] A4 Context engineering
 - [ ] A5 Custom agents and orchestration

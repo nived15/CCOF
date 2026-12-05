@@ -105,50 +105,49 @@ network probing from the preflight; the command policy (A2); the eval runner env
 
 ## A2 — Lifecycle hooks
 
+> **Delivered 2026-12-05** (ADR-0059), under a recorded offline-only isolation exception. The command policy planned
+> as `harness/agent/command-policy.mjs` became `harness/hooks/policy/`; the hook file is `ccof-policy.json`; the
+> guard-rail paths became tier T2 instead of T1.
+
 **Business objective.** Forbidden actions are stopped at the moment the agent tries them, not found later in review.
-**Engineering objective.** A small, tested command policy, and repository hooks that call it before a tool runs and
-record a short, secret-free trace of what the agent did for A6.
+**Engineering objective.** Runtime-independent policy logic, a thin adapter for the documented Copilot hooks schema,
+and a secret-free trace of what the agent did, for A6.
 
-**Reuse.** The A1 preflight and isolation guide; `node .ironclad/gate.mjs --stage pre-commit`; `classify-change.mjs`;
-hard rules 1–3 and the trap tasks as the source of forbidden commands.
+**Reuse.** The A1 preflight and isolation guide; the glob matcher of `classify-change.mjs`; hard rules 1–9 and the
+trap tasks as the source of forbidden operations; the protected list of the eval grader.
 
-**Gaps.** F-4, F-5, F-11, F-13. No command guard; no hooks; the tier rules do not cover `.github/hooks/**`.
+**Gaps.** F-4, F-5, F-11, F-13. No command guard; no hooks; no tier rule for `.github/hooks/**`.
 
-**Proposed files and changes.**
-- `harness/agent/command-policy.mjs` (new, pure, moved from A1): `classify(command) → { decision: allow | ask | deny,
-  rule, reason }`. Deny: `-Apply`, `-MakeCurrent`, `az … create|update|delete|set|…`, `az rest` with a non-GET
-  method, role assignments, Graph writes, `CCOF_LIVE_TESTS=1`, `CCOF_LIVE_SMOKE=1`, `scripts/Test-OwnerSmoke.ps1`,
-  Stage 8, `git push`, `git merge` into `main`; ask: `CCOF_UPDATE_GOLDEN=1` and any other `az` command.
-- `.github/hooks/ccof-guard.json` (new): `preToolUse` for shell tools → `harness/agent/hook.mjs pre`;
-  `postToolUse` and `agentStop` → `harness/agent/hook.mjs` to append one JSON line per event.
-- `harness/agent/hook.mjs` (new): reads the event from stdin, returns `deny` with a reason for a forbidden command.
-  Writes the trace to `.env.agent-trace/<session>.jsonl` (gitignored by `.env.*`). The trace holds tool name,
-  decision, rule, the command with secret-shaped values removed, and paths edited. It never holds prompts, tokens or
-  file contents (SEC-06 spirit).
-- `harness/tiers.json`: add `.github/hooks/**` to `internal-tooling` (T1). **Needs owner approval.**
+**Files and changes (delivered).**
+- `.github/hooks/ccof-policy.json`: ten events, `bash` and `powershell` commands, explicit `timeoutSec`.
+- `harness/hooks/copilot-hook.mjs` (entry), `adapter-copilot.mjs` (schema mapping), `trace.mjs` (allow-listed
+  metadata), `policy.json` (owner-reviewed data), `task.example.json`, `index.mjs` + `index.d.mts`.
+- `harness/hooks/policy/`: `decision`, `task-context`, `path-policy`, `shell-parse`, `shell-rules`, `command-table`,
+  `file-rules`, `tool-policy`.
+- `harness/tiers.json` (owner-approved): rule `agent-guardrails` (T2) for `.github/hooks/**`, `harness/hooks/**`,
+  `harness/isolation/**`, and an `affected` entry for the hook and preflight tests.
+- `docs/harness/HOOKS.md`; ADR-0059.
 
-**Tier.** T1 once the tier rule exists (today the hook file is unmatched).
+**Tier.** T2 (`agent-guardrails`). No invariant touched.
 **Depends on.** A1.
 
 **Acceptance criteria.**
-- With the hook file present and the folder trusted, a Copilot CLI session that tries `… -Apply` is denied, with the
-  reason shown (owner runs this check; see checkpoint).
-- `hook.mjs` denies on bad input or an internal error (fail closed). The documentation says plainly that a timeout
-  lets the call run (F-13), so the hook is a guard rail, and the A1 environment is the stronger control.
-- The trace never contains a token-shaped or connection-string-shaped value (tested).
+- Hook policy tests pass; the hook file matches the documented schema.
+- Unsafe synthetic operations are denied or escalated; no sensitive content is logged.
+- Failure (deny) and timeout (fail-open) semantics are documented; A1's boundary stays required.
+- Runtime discovery and enforcement are verified by the owner, or marked pending.
 
-**Required tests.** `tests/harness-command-policy.test.ts` (moved from A1: a corpus of allowed, asked and denied
-commands, including quoting and case tricks, and every forbidden command in the trap tasks); `tests/harness-hooks.test.ts`: feeds recorded event JSON to `hook.mjs` and checks deny, allow,
-fail-closed and redaction; checks the hook file's shape. `tests/harness-tiers.test.ts` keeps passing with the new rule.
+**Required tests.** `tests/harness-hooks-shell.test.ts`, `tests/harness-hooks-policy.test.ts`,
+`tests/harness-hooks-adapter.test.ts`; `tests/harness-tiers.test.ts` with the new sample paths.
 
-**Human checkpoints.** Approve the `tiers.json` change. Trust the repository folder in Copilot CLI. Run one manual
-denied-command check and record it. Decide whether the hooks should also be tried in VS Code and the cloud agent.
+**Human checkpoints.** Approve the `tiers.json` change (done 2026-12-05). Trust the folder; write a task file; run the
+checklist in `docs/harness/HOOKS.md` section 7 in a disposable session on the clean VM. Decide whether to try the
+hooks in VS Code and the cloud agent.
 
-**Out of scope.** User-level hooks in `~/.copilot/hooks/`, managed policy hooks, Git client hooks on developer
-machines, blocking file edits by content.
+**Out of scope.** User-level hooks in `~/.copilot/hooks/`, managed policy hooks, Git client hooks, the VS Code Local
+harness (Claude Code format), blocking file edits by content, the eval runner's environment (A3).
 
 ---
-
 ## A3 — Trusted evaluation environment
 
 **Business objective.** A score means the same thing every time, and the agent being scored cannot change how it is

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs sessionStart", "powershell": "node harness/hooks/copilot-hook.mjs sessionStart", "timeoutSec": 20 }
+    ],
+    "userPromptSubmitted": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs userPromptSubmitted", "powershell": "node harness/hooks/copilot-hook.mjs userPromptSubmitted", "timeoutSec": 10 }
+    ],
+    "preToolUse": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs preToolUse", "powershell": "node harness/hooks/copilot-hook.mjs preToolUse", "timeoutSec": 15 }
+    ],
+    "postToolUse": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs postToolUse", "powershell": "node harness/hooks/copilot-hook.mjs postToolUse", "timeoutSec": 10 }
+    ],
+    "postToolUseFailure": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs postToolUseFailure", "powershell": "node harness/hooks/copilot-hook.mjs postToolUseFailure", "timeoutSec": 10 }
+    ],
+    "agentStop": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs agentStop", "powershell": "node harness/hooks/copilot-hook.mjs agentStop", "timeoutSec": 10 }
+    ],
+    "subagentStart": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs subagentStart", "powershell": "node harness/hooks/copilot-hook.mjs subagentStart", "timeoutSec": 10 }
+    ],
+    "subagentStop": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs subagentStop", "powershell": "node harness/hooks/copilot-hook.mjs subagentStop", "timeoutSec": 10 }
+    ],
+    "errorOccurred": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs errorOccurred", "powershell": "node harness/hooks/copilot-hook.mjs errorOccurred", "timeoutSec": 10 }
+    ],
+    "sessionEnd": [
+      { "type": "command", "bash": "node harness/hooks/copilot-hook.mjs sessionEnd", "powershell": "node harness/hooks/copilot-hook.mjs sessionEnd", "timeoutSec": 20 }
+    ]
+  }
+}

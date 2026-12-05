@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "taskId": "a3-trusted-eval",
+  "phase": "A3",
+  "baselineCommit": "0000000000000000000000000000000000000000",
+  "approvedBy": "owner",
+  "approvedAt": "2026-12-05",
+  "writePaths": ["harness/evals/**", "tests/harness-evals.test.ts", "docs/**"],
+  "approvedProtectedPaths": [],
+  "shell": "allowlist",
+  "network": "none",
+  "git": ["status", "diff", "log", "show", "add", "commit", "switch", "branch", "restore", "rev-parse", "ls-files", "merge-base"],
+  "goldenUpdate": false
+}

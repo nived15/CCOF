@@ -57,7 +57,13 @@
         "harness/**", ".github/copilot-instructions.md", ".github/pull_request_template.md", ".github/instructions/**", ".github/prompts/**", ".gitignore", "admin/.gitignore", "client/.gitignore",
         "scripts/load/**", "scripts/diagnostics/**", "scripts/run-tests.ps1", "scripts/Test-LiveSmoke.ps1",
         "scripts/Test-OwnerSmoke.ps1"
-      ]
+      ],
+      "exclude": ["harness/hooks/**", "harness/isolation/**"]
+    },
+    {
+      "id": "agent-guardrails",
+      "tier": "T2",
+      "include": [".github/hooks/**", "harness/hooks/**", "harness/isolation/**"]
     },
     {
       "id": "admin-ui",
@@ -104,6 +110,7 @@
   ],
   "affected": [
     { "include": ["tests/helpers/**", "tests/fixtures/**"], "run": "node --test tests/*.test.ts" },
+    { "include": [".github/hooks/**", "harness/hooks/**", "harness/isolation/**"], "run": "node --test tests/harness-hooks-shell.test.ts tests/harness-hooks-policy.test.ts tests/harness-hooks-adapter.test.ts tests/harness-isolation-preflight.test.ts" },
     { "include": ["admin/**"], "run": "npm --prefix admin test" },
     { "include": ["client/**"], "run": "npm --prefix client test" }
   ]

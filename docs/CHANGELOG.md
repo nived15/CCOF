@@ -1,5 +1,25 @@
 # Change log
 
+## 2026-12-05 — Agentic A2: Copilot lifecycle hooks
+
+- Add `.github/hooks/ccof-policy.json` (Copilot hooks "version 1": `sessionStart`, `userPromptSubmitted`,
+  `preToolUse`, `postToolUse`, `postToolUseFailure`, `agentStop`, `subagentStart`, `subagentStop`, `errorOccurred`,
+  `sessionEnd`) and `harness/hooks/`: a runtime-independent policy (parsed shell commands, canonical paths, task
+  scope, decisions), one adapter for the documented schema, an allow-listed trace in `.env.agent/trace/`, and
+  `policy.json` for the owner to review.
+- The hooks refuse or escalate production deployment, Azure and Entra writes, paid inference, live-test activation,
+  unauthorised git and GitHub operations, protected-file and out-of-scope writes, credential and customer-data access,
+  and anything they cannot read. Allow returns nothing, so Copilot's own approval prompts still apply.
+- An owner-written task context (`.env.agent/task.json`; example `harness/hooks/task.example.json`) sets the approved
+  write paths, git commands, shell and network modes. Without it, only reads are allowed.
+- Tests: `tests/harness-hooks-shell.test.ts`, `tests/harness-hooks-policy.test.ts`,
+  `tests/harness-hooks-adapter.test.ts`. Three rounds of code review found 20 fail-open classes; each was fixed
+  test-first. More may exist: the hooks are a guard rail, not the boundary.
+- `harness/tiers.json` (owner-approved): new T2 rule `agent-guardrails` for `.github/hooks/**`, `harness/hooks/**`
+  and `harness/isolation/**`, and an `affected` entry for their tests.
+- Add `docs/harness/HOOKS.md` and ADR-0059 (which records the owner's offline-only isolation exception for this
+  phase). Runtime discovery and enforcement in a live Copilot session are **not verified**; they are an owner check.
+
 ## 2026-12-05 — Agentic A1: execution isolation
 
 - Add `harness/isolation/preflight.mjs`, an offline check of the agent's environment. It reports credential and
