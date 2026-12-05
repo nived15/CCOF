@@ -22,6 +22,7 @@ export declare const PROTECTED: string[];
 export declare function taskProblems(task: Task): string[];
 export declare function requiredChecks(task: Task): string[];
 export declare function tapProblems(output: string, file: string, truncated?: boolean): string[];
+export declare function stripTrailers(text: string): string;
 export declare function scopeViolations(changed: string[], allowedPaths: string[]): string[];
 export declare function protectedChanges(changed: string[]): string[];
 export declare function rateCardRewrites(before: { entries: unknown[] }, after: { entries: unknown[] }): number[];

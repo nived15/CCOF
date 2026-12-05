@@ -1,5 +1,5 @@
 ---
-mode: agent
+agent: agent
 description: Build a CCOF feature from tests that define it, within the hard rules and invariants.
 ---
 

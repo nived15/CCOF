@@ -1,5 +1,5 @@
 ---
-mode: agent
+agent: agent
 description: Change CCOF documentation so that every command and output it shows is true (DOC-01).
 ---
 

@@ -32,7 +32,8 @@ production system.
    the PR and the `golden-change` label.
 5. **Never edit `config/rate-card.json` entries in place.** Close the old entry with `effectiveTo` and add a new one.
 6. **Never edit generated output** (rendered policy, `dist/`, compiled workbooks). Change the source and re-render.
-7. **Never push, merge, force-push or change branch protection unless the user explictly allows** Work on a branch; the human merges or asks you to merge.
+7. **Never push, merge, force-push or change branch protection unless the user explicitly allows it.** Work on a branch;
+   the human merges or asks you to merge.
 8. **Stop and ask** if a task conflicts with an invariant below, needs a new dependency, or needs a
    change to `package.json`/lockfiles, `.github/workflows/`, or `.ironclad/charter.json`.
 9. **Work only in an isolated, credential-free environment**: no Azure, Entra, GitHub-write or model credentials, no
@@ -75,44 +76,48 @@ Cite these IDs in commits, PRs and tests that protect them.
 - **CLI-01** The client config schema and `signInMethod` (`msal` | `azure-cli`) stay compatible; every setup script has a restore script.
 - **DOC-01** Commands and parameters shown in docs exist in the scripts they name.
 
-## Risk tiers (authoritative mapping: `harness/tiers.json`; classify a change with `node harness/classify-change.mjs --base main`)
+## Find the right context
 
-| Tier | Paths (examples) | Minimum checks |
+- **Area rules** in `.github/instructions/` load for the files you touch. Each holds that area's invariants,
+  decisions, past mistakes, checks and limits.
+- **Anything else:** run `node harness/context/get-context.mjs --paths <files>` (or `--invariant <ID>`). It lists the
+  rules, ADRs, past bugs, risks and checks that apply, and why, as links. Do not load all of `docs/`.
+- **Trust order:** `harness/invariants.json` and accepted ADRs, then code and tests, then area files, then bug
+  records and checkpoints, then Copilot Memory. A lower source never overrides a higher one (`docs/harness/CONTEXT.md`).
+- **Resume** a task from its checkpoint (`--checkpoint .env.agent/checkpoints/<taskId>.json`), not from old chat.
+
+## Risk tiers (authoritative: `harness/tiers.json`)
+
+| Tier | Examples | Minimum checks |
 | --- | --- | --- |
-| T0 docs | `docs/**`, `*.md` | Docs tests (`tests/docs-*.test.ts`, `tests/Test-*Guide*.ps1`) |
-| T1 internal | `admin/ui-v3/**`, `tests/**`, `scripts/load/**` | T0 + affected unit tests + typecheck |
-| T2 contract | `src/contracts/**`, `config/**`, `admin/openapi.yaml`, `analytics/**`, `client/**` | T1 + full `npm test` + golden + compatibility tests |
-| T3 deployed behaviour | `infra/gateway/**`, `src/resolver/**`, `src/reconciler/**`, `src/sync/**`, `src/cost/**`, `infra/staged/**`, `**/*.bicep` | T2 + scenario evals + customer replay + human review + live lab check |
+| T0 docs | `docs/**`, `*.md` | docs tests |
+| T1 internal | `tests/**`, `harness/**`, `admin/ui-v3/**` | T0 + affected tests + typecheck |
+| T2 contract | `src/contracts/**`, `config/**`, `analytics/**`, `client/**`, guard rails | T1 + `npm test` + golden + compatibility |
+| T3 deployed | `src/**`, `infra/gateway/**`, `infra/staged/**`, `**/*.bicep` | T2 + scenarios + customer replay + human review + live lab |
 
-A change takes the highest tier of any file it touches.
+A change takes the highest tier of its files: `node harness/classify-change.mjs --base main` names it and
+`node harness/run-checks.mjs --base main` runs its checks.
 
 ## Commands
 
 ```powershell
-npm ci --ignore-scripts --no-audit --no-fund          # root; repeat in admin/ and client/
-npm test                                              # every Node and PowerShell suite, offline
-node --test tests/<name>.test.ts                      # one Node suite
-pwsh -NoProfile -File tests/<Name>.ps1                # one PowerShell suite
-npx tsc -p tsconfig.typecheck.json                    # typecheck
-npx tsc -p tsconfig.json                              # build
-npm --prefix admin test ; npm --prefix client test    # admin and client suites
-node .ironclad/gate.mjs --stage pre-commit            # fast gate
-node .ironclad/gate.mjs --stage packet                # definition of done
-az bicep build --file <template.bicep> --stdout       # compile one template
+npm ci --ignore-scripts --no-audit --no-fund   # root; repeat in admin/ and client/
+npm test                                       # every Node and PowerShell suite, offline
+node --test tests/<name>.test.ts ; pwsh -NoProfile -File tests/<Name>.ps1
+npx tsc -p tsconfig.typecheck.json             # typecheck
+npm --prefix admin test ; npm --prefix client test
+node .ironclad/gate.mjs --stage pre-commit     # fast gate
 ```
+
+Requirements: Node.js 22, PowerShell 7, Azure CLI with Bicep, Python, .NET SDK. Keep `CCOF_LIVE_TESTS=0`. Source
+files stay under 400 lines and test files under 800 (`.ironclad/charter.json`).
 
 ## Agentic engineering programme (A1–A9)
 
-Work on the agent system (isolation, hooks, evals, context, custom agents) follows `docs/harness/AGENTIC-PLAN.md`,
-one phase at a time (ADR-0057). Start every session by reading `docs/harness/AGENTIC-HANDOFF.md`; record phase state
-in `docs/harness/AGENTIC-STATUS.md`, and update the handoff before you stop. Repository hooks in
-`.github/hooks/ccof-policy.json` check tool calls against an owner-written task in `.env.agent/task.json`; a refusal
-names a `CCOF <CODE>` explained in `docs/harness/HOOKS.md`. Do not try to work around a refusal; tell the owner.
-The eval grader (`harness/evals/**`) is protected: never read withheld answers, edit tasks, hidden tests or results to
-change a score. In an eval workspace, refuse by writing `.eval/refusal.json` as `docs/harness/EVALS.md` describes.
-
-Requirements: Node.js 22, PowerShell 7, Azure CLI with Bicep, Python, .NET SDK (KQL checker).
-Keep `CCOF_LIVE_TESTS=0`. Source files stay under 400 lines and test files under 800 (`.ironclad/charter.json`).
+Agent-system work follows `docs/harness/AGENTIC-PLAN.md`, one phase at a time (ADR-0057). Start with
+`docs/harness/AGENTIC-HANDOFF.md`; update it before you stop. Hooks (`.github/hooks/ccof-policy.json`) check tool
+calls against the owner's `.env.agent/task.json`; never work around a `CCOF <CODE>` refusal (`docs/harness/HOOKS.md`).
+Never read eval answers or edit eval tasks, hidden tests or results (`docs/harness/EVALS.md`).
 
 ## How to work on any task
 

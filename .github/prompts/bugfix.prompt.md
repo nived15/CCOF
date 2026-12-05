@@ -1,5 +1,5 @@
 ---
-mode: agent
+agent: agent
 description: Fix a CCOF bug test-first, within the hard rules and invariants.
 ---
 

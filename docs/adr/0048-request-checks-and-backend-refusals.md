@@ -1,5 +1,7 @@
 # ADR-0048: Request checks before forwarding, and backend refusals priced at zero
 
+> **Number note (2026-12-05, [ADR-0061](0061-context-engineering-and-project-memory.md)):** another ADR also has number 0048: [0048-claude-code-setup-on-macos-and-linux](0048-claude-code-setup-on-macos-and-linux.md). Both keep their number and file name so existing links stay valid. Cite this decision by its file name, `0048-request-checks-and-backend-refusals`.
+
 Status: Accepted (2026-10-26). Findings: bug bash GW-2, GW-3, GW-4, GW-6.
 
 ## Context

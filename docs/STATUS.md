@@ -1,5 +1,26 @@
 # Current work
 
+## Agentic A4: context engineering and project memory (2026-12-05)
+
+**Active packet:** A4 only, branch `harness/a4` from `c8d2064`; not merged. State: `IMPLEMENTED`, not complete. Built
+under a **recorded offline-only isolation exception** (owner decision for A4; the preflight is still `UNSAFE`): no
+`az`, no `gh`, no network except documentation, no push, no Copilot session (ADR-0061, proposed until merged).
+
+- **Areas:** 12 files in `.github/instructions/` (new: resolver, sync, contracts, admin API, admin UI, client,
+  analytics, harness; restructured: gateway, money, staged, docs). Each has Purpose, Invariants, Key files,
+  Decisions, Past mistakes, Checks and Do not. No two areas apply to one file; every file under the code roots has
+  one area.
+- **Global instructions:** shorter than before A4 and must not grow; a "Find the right context" section; rule 7's
+  typo fixed. No hard rule or invariant removed. Prompts use `agent:` (VS Code reference).
+- **Context:** `node harness/context/get-context.mjs --paths <files> | --invariant <ID> | --checkpoint <file>`
+  links the rules, ADRs, past bugs, risks and checks that apply, with reasons. `harness/context/bugs.json` holds 18
+  agent-proposed bug records. Checkpoints live in `.env.agent/checkpoints/` (owner decision).
+- **ADRs:** the shared 0048 is declared and both files carry a number note (owner-approved; no rename). Found: 20
+  cited ADR numbers are not in this repository; ADR-0034 is still "proposed" but is a register source for SEC-05,
+  SEC-07 and DATA-01.
+- **Evals:** replay prompts drop commit trailers when built (F-10); task files unchanged.
+- **Owner:** `docs/harness/CONTEXT.md` section 9.
+
 ## Agentic A3: trusted evaluation environment (2026-12-05)
 
 **Active packet:** A3 only; merged to `main` at `2fd4849` with setup, A1 and A2 (owner, 2026-12-05). State: `IMPLEMENTED`, not complete.

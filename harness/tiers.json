@@ -112,6 +112,7 @@
     { "include": ["tests/helpers/**", "tests/fixtures/**"], "run": "node --test tests/*.test.ts" },
     { "include": [".github/hooks/**", "harness/hooks/**", "harness/isolation/**"], "run": "node --test tests/harness-hooks-shell.test.ts tests/harness-hooks-policy.test.ts tests/harness-hooks-adapter.test.ts tests/harness-isolation-preflight.test.ts" },
     { "include": ["harness/evals/**", "harness/mutants.json", "harness/run-mutants.mjs"], "run": "node --test tests/harness-evals.test.ts tests/harness-evals-units.test.ts tests/harness-evals-trust.test.ts" },
+    { "include": ["harness/context/**", ".github/copilot-instructions.md", ".github/instructions/**", ".github/prompts/**", "docs/adr/**"], "run": "node --test tests/harness-guidance.test.ts tests/harness-context.test.ts" },
     { "include": ["admin/**"], "run": "npm --prefix admin test" },
     { "include": ["client/**"], "run": "npm --prefix client test" }
   ]

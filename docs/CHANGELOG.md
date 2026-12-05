@@ -1,5 +1,24 @@
 # Change log
 
+## 2026-12-05 — Agentic A4: context engineering and project memory
+
+- **Area instructions:** eight new files in `.github/instructions/` (resolver, sync, contracts, admin API, admin UI,
+  client, analytics, harness). The four existing files now use the same seven headings; no rule was removed. `money`
+  also covers `src/usage/**`.
+- **Global instructions** are shorter than before and must not grow; new "Find the right context" section with the
+  trust order; rule 7 typo fixed. Prompt files use `agent:` instead of `mode:`.
+- **Context retrieval:** `harness/context/get-context.mjs` prints a focused manifest for task paths, invariant IDs or
+  a checkpoint, and validates the context system (`--validate`). New `harness/context/index.json`, `bugs.json`
+  (18 records), `checkpoint.example.json` and small modules (`adr.mjs`, `checkpoint.mjs`, `retrieve.mjs`,
+  `validate.mjs`).
+- **ADRs:** both ADR-0048 files keep their names and gain a number note; new duplicates and unknown ADR citations fail
+  a test; 20 unpublished ADR numbers are declared. ADR-0061 (proposed until merged).
+- **Evals:** the agent's prompt drops commit trailers (F-10); task files are unchanged.
+- **Tests:** `tests/harness-guidance.test.ts` extended (12 areas, headings, overlap, coverage, ADR citations, bug
+  learning, size budget, prompt key); new `tests/harness-context.test.ts`; a trailer test in
+  `tests/harness-evals-units.test.ts`. Owner-approved `tiers.json` affected rule.
+- Guide: `docs/harness/CONTEXT.md`.
+
 ## 2026-12-05 — Agentic setup, A1, A2 and A3 merged to main
 
 - The owner had the four commits (`068e7cd`, `b689fad`, `62752e5`, `2fd4849`) pushed to `main` as a fast-forward

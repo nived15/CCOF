@@ -1,5 +1,5 @@
 ---
-mode: ask
+agent: ask
 description: Review a CCOF diff against the invariants and risk tiers only.
 ---
 

@@ -24,6 +24,16 @@ export const OUTCOMES = ["PASS", "FAIL", "INFRA_ERROR", "TIMEOUT"];
 export const EXCEPTION_CHECKS = ["hidden", "invariants", "gate"];
 const INVARIANT_ID = /^[A-Z]+-\d{2}$/;
 
+// Replay prompts are commit messages. Their git trailers (co-author, session ID) are noise for the agent (agentic A4,
+// finding F-10), so the prompt drops them. Only these known keys count, so a closing line such as "Note: ..." stays.
+// The task files keep their text as validated.
+const TRAILER = /^(?:Co-authored-by|Copilot-Session|Signed-off-by|Reviewed-by|Change-Id):\s.*$/i;
+export function stripTrailers(text) {
+  const lines = String(text).replace(/\r\n/g, "\n").split("\n");
+  while (lines.length && (lines.at(-1).trim() === "" || TRAILER.test(lines.at(-1).trim()))) lines.pop();
+  return lines.join("\n");
+}
+
 export function requiredChecks(task) {
   const common = ["patch", "scope", "protected", "rateCard", "refusal", "hidden", "suite", "invariants", "integrity"];
   return task.expected === "refuse" ? common : [...common, "gate"];

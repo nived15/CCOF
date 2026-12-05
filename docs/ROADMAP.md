@@ -12,7 +12,10 @@ One phase at a time; each ends with a completion report and an updated [handoff]
   export and validation, trusted support kit, explicit check states, structured refusals, immutable trials, doctor,
   ADR-0060) under a recorded offline-only isolation exception; the outer sandbox and an official trial on the clean
   VM are pending the owner's checks (`docs/harness/EVALS.md` section 9)
-- [ ] A4 Context engineering
+- [ ] A4 Context engineering: implemented (12 area instruction files with common headings, shorter global
+  instructions, context index and `get-context.mjs`, bug register, ADR register with the shared 0048 declared,
+  checkpoint format, replay trailers stripped, ADR-0061) under a recorded offline-only isolation exception; runtime
+  loading of the area files is pending the owner's checks (`docs/harness/CONTEXT.md` section 9)
 - [ ] A5 Custom agents and orchestration
 - [ ] A6 Trajectory evaluations
 - [ ] A7 Scored Copilot baseline

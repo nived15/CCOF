@@ -1,0 +1,149 @@
+{
+  "_readme": "Context index (agentic A4, ADR-0061, docs/harness/CONTEXT.md). It links evidence; it does not copy it. Single sources: a component's paths are the applyTo of its area file; its checks are the code block under '## Checks' in that file; invariants, their sources and protecting tests come from harness/invariants.json; tiers and required checks come from harness/tiers.json through harness/classify-change.mjs; bug records are in harness/context/bugs.json; an ADR's status is read from the ADR file. This file adds only what those do not hold: each component's documents, decisions, procedures and open risks, the ADR relations, and the declared duplicate ADR number. Retrieve with: node harness/context/get-context.mjs --paths <files> | --invariant <ID> | --checkpoint <file>. Checked by tests/harness-context.test.ts.",
+  "version": 1,
+  "components": [
+    {
+      "id": "gateway",
+      "name": "Gateway policy (APIM)",
+      "instructions": ".github/instructions/gateway.instructions.md",
+      "docs": ["docs/GATEWAY.md", "docs/ARCHITECTURE.md"],
+      "adrs": ["0035-own-usage-through-the-gateway", "0039-gateway-policy-fragments", "0040-budget-guard", "0047-budget-pacing-counter", "0048-request-checks-and-backend-refusals", "0051-retain-pacing-debt-for-reused-budgets", "0053-foundry-priority-failover"],
+      "procedures": ["docs/harness/GOLDEN.md", "docs/harness/MUTANTS.md", "docs/operate/troubleshooting.md"],
+      "risks": ["CC-01"]
+    },
+    {
+      "id": "resolver",
+      "name": "Resolver and authorisation",
+      "instructions": ".github/instructions/resolver.instructions.md",
+      "docs": ["docs/ARCHITECTURE.md", "docs/USAGE.md", "docs/PERMISSIONS.md"],
+      "adrs": ["0009-resolver-entra-auth-for-apim-managed-identity", "0034-group-centric-onboarding", "0035-own-usage-through-the-gateway", "0036-cosmos-redundancy-and-consistency", "0051-retain-pacing-debt-for-reused-budgets"],
+      "procedures": ["docs/harness/SCENARIOS.md", "docs/harness/MUTANTS.md"],
+      "risks": []
+    },
+    {
+      "id": "sync",
+      "name": "Graph membership synchronisation",
+      "instructions": ".github/instructions/sync.instructions.md",
+      "docs": ["docs/SYNC.md", "docs/PERMISSIONS.md"],
+      "adrs": ["0024-single-administrator-quick-start", "0030-snapshot-operation-correlation", "0033-baseline-project-classification-model", "0034-group-centric-onboarding"],
+      "procedures": ["docs/operate/users-and-groups.md", "docs/harness/SCENARIOS.md"],
+      "risks": []
+    },
+    {
+      "id": "money",
+      "name": "Pricing, budgets and the reconciler",
+      "instructions": ".github/instructions/money.instructions.md",
+      "docs": ["docs/COST-MODEL.md", "docs/CHARGEBACK.md"],
+      "adrs": ["0028-core-module-reconciliation", "0038-budget-admission-acceptance", "0040-budget-guard", "0044-chargeback-history-in-cosmos", "0047-budget-pacing-counter"],
+      "procedures": ["docs/operate/budgets-and-guard.md", "docs/harness/GOLDEN.md", "docs/harness/MUTANTS.md"],
+      "risks": ["K-4", "REH-3", "E2E-01"]
+    },
+    {
+      "id": "contracts",
+      "name": "Shared contracts",
+      "instructions": ".github/instructions/contracts.instructions.md",
+      "docs": ["docs/ARCHITECTURE.md", "docs/harness/VERSION-SKEW.md"],
+      "adrs": ["0028-core-module-reconciliation", "0034-group-centric-onboarding"],
+      "procedures": ["docs/harness/VERSION-SKEW.md", "docs/harness/GOLDEN.md"],
+      "risks": []
+    },
+    {
+      "id": "staged",
+      "name": "Staged deployment and Bicep",
+      "instructions": ".github/instructions/staged.instructions.md",
+      "docs": ["docs/STAGED-DEPLOYMENT-GUIDE.md", "docs/get-started/03-deploy.md", "docs/get-started/configuration.md", "docs/NETWORK.md"],
+      "adrs": ["0031-staged-resource-proof", "0036-cosmos-redundancy-and-consistency", "0037-deployment-user-tag-label", "0042-stage0-refusals-and-stage6-recovery", "0045-existing-api-management", "0052-opt-in-zone-redundancy", "0053-foundry-priority-failover", "0055-deployment-day-evidence-boundary"],
+      "procedures": ["docs/harness/CUSTOMER-FIXTURE.md", "docs/harness/LIVE.md", "docs/operate/troubleshooting.md"],
+      "risks": ["LIVE-01", "LIVE-02"]
+    },
+    {
+      "id": "admin-api",
+      "name": "Admin API",
+      "instructions": ".github/instructions/admin-api.instructions.md",
+      "docs": ["docs/ADMIN-API.md", "docs/ADMIN-V3.md"],
+      "adrs": ["0032-admin-directory-user-labels", "0037-deployment-user-tag-label", "0044-chargeback-history-in-cosmos", "0046-admin-checks-backends-and-models", "0054-group-only-admin-console"],
+      "procedures": ["docs/operate/users-and-groups.md", "docs/operate/chargeback-and-tags.md"],
+      "risks": ["K-8", "G-R3"]
+    },
+    {
+      "id": "admin-ui",
+      "name": "Admin console UI",
+      "instructions": ".github/instructions/admin-ui.instructions.md",
+      "docs": ["docs/ADMIN-V3.md", "docs/ADMIN-V3-DESIGN.md"],
+      "adrs": ["0032-admin-directory-user-labels", "0037-deployment-user-tag-label", "0054-group-only-admin-console"],
+      "procedures": ["docs/ADMIN-V3-VDI-UPGRADE.md", "docs/operate/users-and-groups.md"],
+      "risks": ["K-8"]
+    },
+    {
+      "id": "client",
+      "name": "Developer clients",
+      "instructions": ".github/instructions/client.instructions.md",
+      "docs": ["docs/CLIENTS.md", "docs/USAGE.md", "docs/get-started/05-developer-setup.md"],
+      "adrs": ["0026-combined-developer-gateway-registration", "0041-azure-cli-developer-sign-in", "0048-claude-code-setup-on-macos-and-linux", "0050-import-client-configuration"],
+      "procedures": ["docs/get-started/05-developer-setup.md", "docs/operate/troubleshooting.md"],
+      "risks": ["MAC-8", "K-7", "CC-01"]
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics and reporting",
+      "instructions": ".github/instructions/analytics.instructions.md",
+      "docs": ["docs/CHARGEBACK.md", "docs/CHARGEBACK-RETENTION.md", "docs/COST-MODEL.md"],
+      "adrs": ["0025-fixed-price-chargeback-workbook", "0043-long-term-audit-archive", "0044-chargeback-history-in-cosmos", "0048-request-checks-and-backend-refusals"],
+      "procedures": ["docs/operate/chargeback-and-tags.md", "docs/operate/audit-archive.md"],
+      "risks": ["K-4", "E2E-01", "LIVE-02", "G-R3"]
+    },
+    {
+      "id": "harness",
+      "name": "Test and harness engineering",
+      "instructions": ".github/instructions/harness.instructions.md",
+      "docs": ["docs/harness/BUILD-PLAN.md", "docs/harness/AGENTIC-PLAN.md", "docs/harness/CONTEXT.md", "docs/harness/EVALS.md", "docs/harness/HOOKS.md", "docs/harness/ISOLATION.md"],
+      "adrs": ["0056-regression-harness-and-eval-suite", "0057-agentic-engineering-programme", "0058-execution-isolation", "0059-copilot-lifecycle-hooks", "0060-trusted-evaluation-environment", "0061-context-engineering-and-project-memory"],
+      "procedures": ["docs/harness/AGENTIC-HANDOFF.md", "docs/harness/CI.md", "docs/harness/GOLDEN.md", "docs/harness/SCENARIOS.md"],
+      "risks": ["K-2", "K-5", "K-7", "K-8"]
+    },
+    {
+      "id": "docs",
+      "name": "Documentation",
+      "instructions": ".github/instructions/docs.instructions.md",
+      "docs": ["docs/INDEX.md", "docs/harness/GUIDANCE.md"],
+      "adrs": ["0055-deployment-day-evidence-boundary", "0061-context-engineering-and-project-memory"],
+      "procedures": ["docs/harness/GUIDANCE.md"],
+      "risks": ["K-3"]
+    }
+  ],
+  "adrRelations": [
+    { "from": "0034-group-centric-onboarding", "kind": "partlySupersedes", "to": "0033-baseline-project-classification-model", "evidence": { "file": "docs/adr/0033-baseline-project-classification-model.md", "contains": "Superseded in part by ADR-0034" } },
+    { "from": "0047-budget-pacing-counter", "kind": "partlySupersedes", "to": "0038-budget-admission-acceptance", "evidence": { "file": "docs/adr/0047-budget-pacing-counter.md", "contains": "Supersedes the \"lower of the two\" rule of [ADR-0038]" } },
+    { "from": "0051-retain-pacing-debt-for-reused-budgets", "kind": "corrects", "to": "0047-budget-pacing-counter", "evidence": { "file": "docs/adr/0051-retain-pacing-debt-for-reused-budgets.md", "contains": "Corrects decision 3 and assumption BB-G2" } }
+  ],
+  "duplicateAdrNumbers": [
+    {
+      "number": "0048",
+      "files": ["0048-claude-code-setup-on-macos-and-linux", "0048-request-checks-and-backend-refusals"],
+      "reason": "K-3. Both are accepted and cited by file links, code comments, golden files and customer fixtures, so neither is renamed (ADR-0061). Cite the file name with the number.",
+      "tests": {
+        "0048-claude-code-setup-on-macos-and-linux": ["client/test/helper-token.test.mjs", "client/test/token.test.mjs", "scripts/client/tests/Test-ClaudeCodePosix.ps1", "tests/ccof-client.test.ts", "tests/Test-ClaudeCodePosix.ps1", "tests/Test-ClientGateway.ps1", "tests/Test-CrossPlatform.ps1"],
+        "0048-request-checks-and-backend-refusals": ["tests/chargeback-shared-queries.test.ts", "tests/gateway-request-checks.test.ts", "tests/reconciler-ledger.test.ts"]
+      }
+    }
+  ],
+  "unpublishedAdrNumbers": {
+    "numbers": ["0002", "0003", "0004", "0005", "0006", "0007", "0008", "0010", "0011", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0019", "0021", "0022", "0027"],
+    "reason": "Code and documents cite these ADR numbers, but the files are not in this repository (found in A4, 2026-12-05). They are probably earlier decisions from the private development history; that is not verified. Retrieval cannot link them. Any other missing ADR number is an error."
+  },
+  "risks": [
+    { "id": "K-2", "summary": "High-severity dependency audit findings; fixes change lockfiles and need approval.", "status": "open", "evidence": { "file": "docs/harness/BASELINE.md", "contains": "| K-2 |" } },
+    { "id": "K-3", "summary": "Two ADRs share number 0048.", "status": "open", "evidence": { "file": "docs/harness/BASELINE.md", "contains": "| K-3 |" } },
+    { "id": "K-4", "summary": "Streamed prompt-cache tokens are not recorded; live spend is a lower bound.", "status": "open", "evidence": { "file": "docs/harness/BASELINE.md", "contains": "| K-4 |" } },
+    { "id": "K-5", "summary": "Test-QuickstartSeed.ps1 fails where python3 is the Windows Store alias.", "status": "open", "evidence": { "file": "docs/harness/BASELINE.md", "contains": "| K-5 |" } },
+    { "id": "K-7", "summary": "Test-ConfigImport.ps1 can hang on Windows with VS Code open.", "status": "open", "evidence": { "file": "docs/STATUS.md", "contains": "Environment issue K-7" } },
+    { "id": "K-8", "summary": "An admin test builds a path from URL.pathname, so a checkout path with spaces fails.", "status": "open", "evidence": { "file": "docs/STATUS.md", "contains": "the admin suite only on new **K-8**" } },
+    { "id": "REH-3", "summary": "Streamed replies are priced without cache categories (known limitation).", "status": "open", "evidence": { "file": "docs/UNKNOWNS.md", "contains": "| REH-3 |" } },
+    { "id": "E2E-01", "summary": "Whether a Foundry 429 RateLimitReached is billed is unknown.", "status": "open", "evidence": { "file": "docs/UNKNOWNS.md", "contains": "| E2E-01 | OPEN |" } },
+    { "id": "CC-01", "summary": "Claude Code warns about unrecognised model deployment names.", "status": "open", "evidence": { "file": "docs/UNKNOWNS.md", "contains": "| CC-01 | OPEN |" } },
+    { "id": "G-R3", "summary": "Power BI path to the admin API is not settled.", "status": "open", "evidence": { "file": "docs/UNKNOWNS.md", "contains": "| G-R3 | OPEN |" } },
+    { "id": "LIVE-01", "summary": "The customer's Foundry account (not managed by CCOF) allows public network access.", "status": "open", "evidence": { "file": "docs/UNKNOWNS.md", "contains": "| LIVE-01 | OPEN |" } },
+    { "id": "LIVE-02", "summary": "No scheduled-query alert rules are deployed, although analytics/alerts defines them.", "status": "open", "evidence": { "file": "docs/UNKNOWNS.md", "contains": "| LIVE-02 | OPEN |" } },
+    { "id": "MAC-8", "summary": "Developer setup is proved on Linux pwsh only, not on a real Mac.", "status": "open", "evidence": { "file": "docs/UNKNOWNS.md", "contains": "| MAC-8 |" } }
+  ]
+}

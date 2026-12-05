@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "taskId": "a4-context",
+  "title": "Agentic A4: context engineering and persistent project memory",
+  "baselineCommit": "c8d20647df1293fd2e7c34fb5a3d7dc1915f3084",
+  "branch": "harness/a4",
+  "updatedAt": "2026-12-05",
+  "tier": "T2",
+  "allowedPaths": [
+    ".github/copilot-instructions.md",
+    ".github/instructions/**",
+    ".github/prompts/**",
+    "harness/context/**",
+    "harness/tiers.json",
+    "harness/evals/grader.mjs",
+    "harness/evals/eval-lib.mjs",
+    "tests/harness-guidance.test.ts",
+    "tests/harness-context.test.ts",
+    "tests/harness-evals-units.test.ts",
+    "docs/harness/CONTEXT.md",
+    "docs/adr/0061-context-engineering-and-project-memory.md"
+  ],
+  "invariants": [
+    "DOC-01"
+  ],
+  "acceptanceCriteria": [
+    "Global instructions stay concise and keep every hard rule and invariant.",
+    "Every component has an area file with the seven headings; no overlapping applyTo.",
+    "get-context.mjs returns a deterministic, source-backed manifest.",
+    "A fresh session can resume from this checkpoint alone."
+  ],
+  "decisions": [
+    {
+      "decision": "Keep both ADR-0048 files; add number notes; declare the pair.",
+      "reason": "Renaming breaks links, golden files and customer fixtures.",
+      "approvedBy": "owner",
+      "adr": "0061-context-engineering-and-project-memory"
+    },
+    {
+      "decision": "Checkpoints live in .env.agent/checkpoints/ (gitignored).",
+      "reason": "Owner choice; working memory is per task and machine.",
+      "approvedBy": "owner"
+    },
+    {
+      "decision": "Strip replay commit trailers when the prompt is built, not in task files.",
+      "reason": "Finding F-10; the validated bank stays unchanged.",
+      "approvedBy": "owner"
+    }
+  ],
+  "completed": [
+    "Replay trailer stripping with a test over all 41 tasks.",
+    "Twelve area files with common headings.",
+    "Context index, bug register, ADR register, checkpoint validator and get-context.mjs."
+  ],
+  "evidence": [
+    {
+      "command": "node --test tests/harness-evals-units.test.ts tests/harness-evals.test.ts",
+      "result": "PASS 22 of 22",
+      "date": "2026-12-05"
+    }
+  ],
+  "openIssues": [
+    "Copilot loading of the new area files is not verified in any runtime.",
+    "ADR-0034 is proposed but is a register source for SEC-05, SEC-07 and DATA-01."
+  ],
+  "nextActions": [
+    "Run the T2 checks that node harness/run-checks.mjs --base main --dry-run lists.",
+    "Update AGENTIC-STATUS, AGENTIC-HANDOFF, STATUS, CHANGELOG and ROADMAP."
+  ]
+}

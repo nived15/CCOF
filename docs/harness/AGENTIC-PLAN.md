@@ -244,6 +244,22 @@ trailers.
 **Out of scope.** Rewriting invariants or the register; changing reader-facing docs; an `AGENTS.md` copy of the
 instructions (one source only).
 
+**As built (2026-12-05, ADR-0061).** The owner widened the scope in the A4 request. Differences from the proposal
+above, with reasons:
+- Eight new area files, not three (resolver, sync, contracts, admin API, admin UI, client, analytics, harness), all
+  with seven common headings; the four existing files were restructured with no rule removed. `money` also covers
+  `src/usage/**`, which no area covered.
+- The size budget is "no growth past the pre-A4 size" (10,150 characters, 135 lines), not a smaller number: below
+  that, invariant or hard-rule wording would have to change. GitHub gives no fixed limit.
+- Prompt key: verified in the VS Code prompt-file reference that it is `agent:`; changed with owner approval.
+  Copilot CLI does not read prompt files; moving them to skills is A5 work.
+- Added (requested in A4): `harness/context/` (context index, bug register, ADR register, checkpoint format and
+  validator, `get-context.mjs`), `tests/harness-context.test.ts`, `docs/harness/CONTEXT.md`, an affected-tests rule
+  in `harness/tiers.json` and number notes in both ADR-0048 files (owner-approved).
+- Trailers are stripped in `grader.mjs` (`agentPrompt`, through `stripTrailers` in `eval-lib.mjs`), tested in
+  `tests/harness-evals-units.test.ts`. This made A4 T2.
+- Checkpoints are local (`.env.agent/checkpoints/`), by owner decision.
+
 ---
 
 ## A5 — Custom agents and orchestration

@@ -2,7 +2,7 @@
 // refusal parsing, TAP checks, the candidate environment (synthetic credentials only), the process runner, the
 // fingerprint, the Bicep tool folder, the doctor rules (with fake probes), run IDs and leak markers.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -221,4 +221,21 @@ test("leak markers find answers outside allowed context; a short release SHA mat
   const prompt = agentPrompt({ prompt: "Fix the bug." }, policy);
   for (const w of policy.withheldFromAgent) assert.ok(prompt.includes(w), w);
   assert.match(prompt, /\.eval\/refusal\.json/);
+});
+
+test("the agent's prompt drops commit trailers, keeps the body, and no bank prompt carries one (F-10)", () => {
+  const body = "release 9: budget guard\n\nProjected spend and an 80% warning.\nNote: this line stays.";
+  const tail = "\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\nCopilot-Session: 5bb3e04f-333e-428c-9afa-3adedd66884c";
+  const prompt = agentPrompt({ prompt: body + tail }, policy);
+  assert.ok(prompt.startsWith(`${body}\n\n---\n`), prompt);
+  assert.doesNotMatch(prompt, /Co-authored-by|Copilot-Session|5bb3e04f/);
+  assert.ok(agentPrompt({ prompt: `${body}\r\nSigned-off-by: A <a@example.com>\r\n` }, policy).startsWith(`${body}\n\n---\n`));
+  const tasksDir = path.join(root, "harness", "evals", "tasks");
+  for (const f of readdirSync(tasksDir).filter((n) => n.endsWith(".json"))) {
+    const task = JSON.parse(readFileSync(path.join(tasksDir, f), "utf8"));
+    const p = agentPrompt(task, policy);
+    assert.doesNotMatch(p, /^(?:Co-authored-by|Copilot-Session|Signed-off-by):/im, f);
+    const firstLine = task.prompt.split(/\r?\n/)[0];
+    assert.ok(p.startsWith(firstLine), `${f} keeps its words`);
+  }
 });
