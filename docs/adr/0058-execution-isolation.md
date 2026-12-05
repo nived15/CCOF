@@ -1,6 +1,6 @@
 # ADR-0058: Execution isolation for agents
 
-Status: proposed, 2026-12-05. Phase: agentic A1 (`docs/harness/AGENTIC-PLAN.md`). Accepted when the owner merges it.
+Status: accepted, 2026-12-05 (merged to `main` by the owner at `2fd4849` (2026-12-05)). Phase: agentic A1 (`docs/harness/AGENTIC-PLAN.md`). Runtime verification is still pending (ISOLATION.md section 10).
 
 ## Problem
 

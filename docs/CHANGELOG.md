@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-05 — Agentic setup, A1, A2 and A3 merged to main
+
+- The owner had the four commits (`068e7cd`, `b689fad`, `62752e5`, `2fd4849`) pushed to `main` as a fast-forward
+  from `1cfb2db`. ADR-0057 to ADR-0060 are accepted. The Copilot cloud agent now reads `.github/hooks/ccof-policy.json`,
+  and the Copilot setup workflow runs the isolation preflight. Runtime verification of A1–A3 is still pending (owner
+  checklists). Handoff, status and ADR status lines updated.
+
 ## 2026-12-05 — Agentic A3: trusted evaluation environment
 
 - `harness/evals/` rebuilt around five trust boundaries (ADR-0060): the controller keeps a private record of the

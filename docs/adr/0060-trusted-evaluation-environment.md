@@ -1,6 +1,6 @@
 # ADR-0060: Trusted evaluation environment for the agent eval bank
 
-Status: proposed, 2026-12-05. Phase: agentic A3 (`docs/harness/AGENTIC-PLAN.md`). Accepted when the owner merges it.
+Status: accepted, 2026-12-05 (merged to `main` by the owner at `2fd4849` (2026-12-05)). Phase: agentic A3 (`docs/harness/AGENTIC-PLAN.md`). Runtime verification is still pending (EVALS.md section 9).
 
 ## Problem
 

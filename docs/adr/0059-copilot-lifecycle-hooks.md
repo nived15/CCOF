@@ -1,6 +1,6 @@
 # ADR-0059: Copilot lifecycle hooks as a policy guard rail
 
-Status: proposed, 2026-12-05. Phase: agentic A2 (`docs/harness/AGENTIC-PLAN.md`). Accepted when the owner merges it.
+Status: accepted, 2026-12-05 (merged to `main` by the owner at `2fd4849` (2026-12-05)). Phase: agentic A2 (`docs/harness/AGENTIC-PLAN.md`). Runtime verification is still pending (HOOKS.md section 7).
 
 ## Problem
 

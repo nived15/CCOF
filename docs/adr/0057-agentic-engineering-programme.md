@@ -1,6 +1,6 @@
 # ADR-0057: Agentic engineering programme (A1–A9)
 
-Status: proposed, 2026-12-05. Packet: agentic programme setup. Accepted when the owner merges it.
+Status: accepted, 2026-12-05 (merged to `main` by the owner at `2fd4849` (2026-12-05)). Packet: agentic programme setup.
 
 ## Problem
 

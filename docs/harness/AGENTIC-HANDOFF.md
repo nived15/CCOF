@@ -17,8 +17,8 @@ the owner says so.
 | Item | Value |
 | --- | --- |
 | Baseline commit | `1cfb2dbfb764fef821a90f3c6c8648ebf343df6e` (`main`) |
-| Earlier commits | `068e7cd` setup (`harness/agentic-setup`), `b689fad` A1 (`harness/a1`), `62752e5` A2 (`harness/a2`); all local, not pushed |
-| A3 branch | `harness/a3`, stacked on `harness/a2` (local, not pushed). Merge in order: setup, A1, A2, A3. |
+| Earlier commits | `068e7cd` setup, `b689fad` A1, `62752e5` A2 |
+| A3 commit | `2fd4849`. The owner had setup, A1, A2 and A3 pushed to `main` on 2026-12-05 (fast-forward `1cfb2db..2fd4849`); the `harness/*` branches are local only. Runtime verification of A1–A3 is still pending. Effect: the cloud agent now reads the hooks and the setup workflow now runs the preflight. |
 | Tier | T2 (classifier: 81 files against `main`, all matched; A3's own files T2 and T1). Application invariants touched: none. |
 | Date | 2026-12-05 |
 
@@ -130,7 +130,7 @@ the final code for the last 13 tasks; mutation sentinels (`run-mutants.mjs`).
    `--kind seeded` and `--kind trap`: 13 tasks were not validated under the A3 grader in this session.
 4. Decide how `node_modules` is provided for trials (link with detection, read-only mount, or copy per trial).
 5. Decide, before A7, whether a seeded fix must restore the mutant's exact text (`harness-mutants.test.ts`).
-6. Review `harness/agentic-setup`, `harness/a1`, `harness/a2`, `harness/a3`; say whether Copilot may push and open PRs.
+6. Say whether later phases should go to `main` directly again or through pull requests (setup to A3 were pushed to `main` directly on request).
 7. Set branch protection on `main`; decide on a second reviewer for `harness/evals/**` and the guard rails.
 
 ## Next phase and exact starting instructions
@@ -141,7 +141,7 @@ the clean VM and say:
 > Read `.github/copilot-instructions.md`, `docs/harness/AGENTIC-HANDOFF.md`, `docs/harness/ISOLATION.md`,
 > `docs/harness/HOOKS.md`, `docs/harness/EVALS.md` and the A4 section of `docs/harness/AGENTIC-PLAN.md`. Run
 > `node harness/isolation/preflight.mjs` and stop if it does not exit 0. Write `.env.agent/task.json` for phase A4 and
-> run `node harness/hooks/copilot-hook.mjs check`. Do phase **A4** only, on a new branch `harness/a4` from the merged
-> A3 (or stacked on `harness/a3`). Write the failing guidance tests first. Run every check
+> run `node harness/hooks/copilot-hook.mjs check`. Do phase **A4** only, on a new branch `harness/a4` from `main`
+> (`2fd4849` or later). Write the failing guidance tests first. Run every check
 > `node harness/run-checks.mjs --base main --dry-run` lists. Stop at the A4 human checkpoint, write the completion
 > report, and update this handoff.

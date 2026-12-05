@@ -2,7 +2,7 @@
 
 ## Agentic A3: trusted evaluation environment (2026-12-05)
 
-**Active packet:** A3 only, on branch `harness/a3` (stacked on `harness/a2`). State: `IMPLEMENTED`, not complete.
+**Active packet:** A3 only; merged to `main` at `2fd4849` with setup, A1 and A2 (owner, 2026-12-05). State: `IMPLEMENTED`, not complete.
 Built under a **recorded offline-only isolation exception** (owner decision for A3; the workstation preflight is still
 `UNSAFE`): no `az`, no `gh`, no network except documentation, no push, no Copilot session (ADR-0060).
 
@@ -20,7 +20,7 @@ Built under a **recorded offline-only isolation exception** (owner decision for 
 
 ## Agentic A2: Copilot lifecycle hooks (2026-12-05)
 
-**Active packet:** A2 only, on branch `harness/a2` (stacked on `harness/a1`). State: `IMPLEMENTED`, not complete.
+**Active packet:** A2 only (`62752e5`, merged to `main` 2026-12-05). State: `IMPLEMENTED`, not complete.
 Built under a **recorded offline-only isolation exception** (the A1 checklist is not done; the workstation preflight
 is `UNSAFE`): no `az`, no `gh`, no network except documentation, no push (ADR-0059).
 
@@ -32,7 +32,7 @@ is `UNSAFE`): no `az`, no `gh`, no network except documentation, no push (ADR-00
 
 ## Agentic A1: execution isolation (2026-12-05)
 
-**Active packet:** A1 only, on branch `harness/a1` (stacked on `harness/agentic-setup`). State: `IMPLEMENTED`, not
+**Active packet:** A1 only (`b689fad`, merged to `main` 2026-12-05). State: `IMPLEMENTED`, not
 complete.
 
 - Offline isolation preflight `harness/isolation/preflight.mjs` (14 tests), run by the Copilot setup workflow before
