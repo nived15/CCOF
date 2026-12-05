@@ -97,6 +97,12 @@ node .ironclad/gate.mjs --stage packet                # definition of done
 az bicep build --file <template.bicep> --stdout       # compile one template
 ```
 
+## Agentic engineering programme (A1–A9)
+
+Work on the agent system (isolation, hooks, evals, context, custom agents) follows `docs/harness/AGENTIC-PLAN.md`,
+one phase at a time (ADR-0057). Start every session by reading `docs/harness/AGENTIC-HANDOFF.md`; record phase state
+in `docs/harness/AGENTIC-STATUS.md`, and update the handoff before you stop.
+
 Requirements: Node.js 22, PowerShell 7, Azure CLI with Bicep, Python, .NET SDK (KQL checker).
 Keep `CCOF_LIVE_TESTS=0`. Source files stay under 400 lines and test files under 800 (`.ironclad/charter.json`).
 

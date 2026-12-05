@@ -1,5 +1,16 @@
 # Change log
 
+## 2026-12-05 — Agentic engineering programme: setup
+
+- Add `docs/harness/AGENTIC-PLAN.md`: nine phases, A1 to A9, that improve the agent system (isolation, hooks, a
+  trusted eval environment, context, custom agents, trajectory evals, a scored baseline, ablation and continuous
+  evaluation). Each phase lists what to reuse, gaps, files, dependencies, acceptance criteria, tests, owner
+  checkpoints and what is out of scope. It also records 16 findings from inspecting `main` at `1cfb2db`.
+- Add `docs/harness/AGENTIC-STATUS.md` (phase states; repository, runtime and human-controlled settings kept apart)
+  and `docs/harness/AGENTIC-HANDOFF.md` (the start point for every session).
+- Add ADR-0057. Reference the programme in `.github/copilot-instructions.md`, `docs/STATUS.md` and `docs/ROADMAP.md`.
+- No code, test, workflow, tier or invariant change. No phase is implemented.
+
 ## 2026-11-19 — Harness L1 (read-only part) at the customer deployment
 
 - The owner asked for L1 to run against the deployed resource group. Copilot ran only the read-only steps:

@@ -1,5 +1,15 @@
 # Current work
 
+## Agentic engineering programme: setup (2026-12-05)
+
+**Active packet:** programme setup only, on branch `harness/agentic-setup` from `main` `1cfb2db`. No phase A1–A9 is
+started.
+
+- Plan, status and handoff: `docs/harness/AGENTIC-PLAN.md`, `AGENTIC-STATUS.md`, `AGENTIC-HANDOFF.md`; ADR-0057.
+- Found: `main` has no branch protection (P8 checkpoint still open); the nightly dependency audit fails every run
+  (K-2); Copilot has never been scored; no hooks or custom agents exist.
+- **Next:** A1 (execution isolation), after the owner reviews and merges this setup.
+
 ## Harness L1 at the customer deployment, read-only part (2026-11-19)
 
 **Active packet:** steps 1–3 of L1 in `docs/harness/BUILD-PLAN.md` Part C, run read-only against the deployment at

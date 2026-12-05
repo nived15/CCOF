@@ -1,3 +1,19 @@
+# Agentic engineering programme (ADR-0057)
+
+Plan: [AGENTIC-PLAN.md](harness/AGENTIC-PLAN.md). State: [AGENTIC-STATUS.md](harness/AGENTIC-STATUS.md).
+One phase at a time; each ends with a completion report and an updated [handoff](harness/AGENTIC-HANDOFF.md).
+
+- [x] Setup: plan, status, handoff and ADR-0057 (no phase implemented).
+- [ ] A1 Execution isolation
+- [ ] A2 Lifecycle hooks
+- [ ] A3 Trusted evaluation environment
+- [ ] A4 Context engineering
+- [ ] A5 Custom agents and orchestration
+- [ ] A6 Trajectory evaluations
+- [ ] A7 Scored Copilot baseline
+- [ ] A8 Harness ablation and optimisation
+- [ ] A9 Continuous evaluation
+
 # Deployment packets
 
 - [ ] G-DAY-REHEARSAL: time a new deployment through two-group accounting, record every novice
