@@ -19,7 +19,8 @@ A6 until the owner says so.
 | Item | Value |
 | --- | --- |
 | Baseline commit | `e91b15d` (`main`, equal to `origin/main`: A4 `40d28fd` plus the merge record) |
-| Branch | `harness/a5` (local only, one commit; **not pushed, not merged**) |
+| Branch | `harness/a5`, now merged to `main` |
+| A5 commit | `70036ed`, merged to `main` by the owner on 2026-12-05 (fast-forward `e91b15d..70036ed`, pushed) |
 | Tier | T2 (classifier: 46 files, every file matched one rule). Application invariants touched: none |
 | Date | 2026-12-05 |
 
@@ -52,7 +53,7 @@ folder was not trusted, so A2 was **not** active in those sessions.
   `writers.mjs` (single writer, bounded loop), `orchestrate.mjs` (CLI), worked examples `syn-001` and `live-03`.
 - **`harness/lib/yaml-lite.mjs`** hardened (unsafe keys, unterminated flow, missing separators throw).
 - **Tests:** `tests/harness-agents.test.ts` (30 tests, new); new cases in the hooks-policy, tiers and guidance tests.
-- **Docs:** ORCHESTRATION.md (new; deliberately not named `AGENTS.md`, see below), ADR-0062 (proposed until merged),
+- **Docs:** ORCHESTRATION.md (new; deliberately not named `AGENTS.md`, see below), ADR-0062 (accepted at the merge),
   the A1 permission matrix in ISOLATION.md, HOOKS.md, GUIDANCE.md, the plan's A5 "As built", status, STATUS,
   CHANGELOG, ROADMAP, the context index (LIVE-03 risk; A5 docs on the harness area).
 - **LIVE-03** was investigated read-only and confirmed from code (stage 5 deploys the API under the plain `apiId`, the
@@ -122,7 +123,7 @@ the agents test and docs, all covered by the targeted reruns); mutation sentinel
    hooks run, VS Code and cloud-agent checks).
 2. Decide `customAgents.defaultLocalOnly` / organisation agents, and a Copilot credit budget for investigations.
 3. Decide how and when to fix LIVE-03 (a separate T3 task; not part of A5).
-4. Review ADR-0062 and decide whether to merge `harness/a5` (directly or by pull request). Nothing is pushed.
+4. Done: A5 merged to `main` at `70036ed` on your instruction; ADR-0062 accepted.
 5. Still open: the A1–A4 owner checklists; branch protection on `main`; bug-record review; ADR-0034 status.
 
 ## Next phase and exact starting instructions
@@ -134,6 +135,6 @@ the agents test and docs, all covered by the targeted reruns); mutation sentinel
 > `node harness/isolation/preflight.mjs` and stop if it does not exit 0. Write `.env.agent/task.json` for phase A6
 > and run `node harness/hooks/copilot-hook.mjs check`. Run `node harness/context/get-context.mjs --paths
 > "harness/evals/**" "harness/agents/**"` for the focused context. Do phase **A6** only, on a new branch
-> `harness/a6` from `main` (after A5 is merged). Ask before any `tiers.json`, workflow, charter or dependency change.
+> `harness/a6` from `main`. Ask before any `tiers.json`, workflow, charter or dependency change.
 > Write the failing tests first. Run every check `node harness/run-checks.mjs --base main --dry-run` lists. Stop at
 > the A6 human checkpoint, write the completion report, and update this handoff.

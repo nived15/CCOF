@@ -1,7 +1,7 @@
 # ADR-0062: Custom agents and supervisor-worker orchestration
 
-Status: proposed, 2026-12-05 (the owner approved the A5 scope and each protected change; becomes accepted when the
-owner merges it). Phase: agentic A5 (`docs/harness/AGENTIC-PLAN.md`). Guide: `docs/harness/ORCHESTRATION.md`.
+Status: accepted, 2026-12-05 (merged to `main` by the owner at `70036ed`). Runtime checks in a clean VM, VS Code and
+the cloud agent are still to be done (ORCHESTRATION.md section 10). Phase: agentic A5 (`docs/harness/AGENTIC-PLAN.md`). Guide: `docs/harness/ORCHESTRATION.md`.
 
 ## Problem
 

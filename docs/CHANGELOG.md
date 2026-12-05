@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-05 — Agentic A5 merged to main
+
+- The owner merged A5 to `main` (fast-forward `e91b15d..70036ed`, pushed). ADR-0062 is now accepted.
+  Runtime checks in a clean VM, VS Code and the cloud agent are still to be done (`docs/harness/ORCHESTRATION.md` section 10).
+
 ## 2026-12-05 — Agentic A5: custom agents and orchestration
 
 - **Custom agents** in `.github/agents/`: `ccof-coordinator`, `ccof-solution-architect`, `ccof-security-reviewer`,

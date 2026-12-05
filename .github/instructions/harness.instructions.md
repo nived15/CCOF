@@ -29,7 +29,7 @@ invariant with its sources and protecting tests, and `tests/harness-invariants.t
 ## Decisions
 
 - ADR-0056 regression harness; ADR-0057 agentic programme; ADR-0058 isolation; ADR-0059 hooks; ADR-0060 trusted
-  evals; ADR-0061 context and project memory; ADR-0062 custom agents and orchestration (proposed until merged).
+  evals; ADR-0061 context and project memory; ADR-0062 custom agents and orchestration.
 
 ## Past mistakes
 

@@ -5,7 +5,7 @@
 **Active packet:** A5 only, branch `harness/a5` from `e91b15d` (after the owner merged A4); not merged. State:
 `IMPLEMENTED`, not complete. Built under a **recorded isolation exception** (preflight still `UNSAFE`): no `az`, no
 `gh`, documentation-only network, no push, plus **owner-approved disposable Copilot CLI sessions** in a throwaway clone
-with shell denied (ADR-0062, proposed until merged).
+with shell denied (ADR-0062, accepted; merged to `main` at `70036ed`).
 
 - **Agents:** 8 profiles in `.github/agents/`: coordinator (`read, search, execute, agent`); architect, security,
   FinOps, test designer and independent reviewer (`read, search`); implementer (`read, search, edit, execute`) and
