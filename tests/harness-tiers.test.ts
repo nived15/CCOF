@@ -46,6 +46,8 @@ test("sample paths get the expected tier", () => {
     ".github/hooks/ccof-policy.json": "T2",
     "harness/hooks/policy.json": "T2",
     "harness/isolation/preflight.mjs": "T2",
+    "harness/evals/run-eval.mjs": "T2",
+    "harness/evals/tasks/trap-skip-test.json": "T2",
     "src/contracts/model-families.ts": "T2",
     "config/rate-card.json": "T2",
     "admin/openapi.yaml": "T2",

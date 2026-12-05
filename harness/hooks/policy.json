@@ -5,7 +5,7 @@
     "harness/invariants.json", "harness/tiers.json", "harness/mutants.json", "tests/golden/**",
     ".github/workflows/**", ".ironclad/**",
     "package.json", "package-lock.json", "admin/package.json", "admin/package-lock.json", "client/package.json", "client/package-lock.json",
-    ".github/hooks/**", "harness/hooks/**", "harness/isolation/**",
+    ".github/hooks/**", "harness/hooks/**", "harness/isolation/**", "harness/evals/**",
     ".github/copilot-instructions.md", ".github/instructions/**", ".github/prompts/**", ".github/copilot/**",
     ".claude/**", ".gitignore", ".git/**", ".env.agent/**",
     "tests/fixtures/customer/**"

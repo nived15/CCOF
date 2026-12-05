@@ -12,7 +12,7 @@ const policy = JSON.parse(readFileSync(path.join(root, "harness", "hooks", "poli
 const scratch = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), "ccof-hooks-shell-")));
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
-const task = validateTask({ schemaVersion: 1, taskId: "t", phase: "A2", baselineCommit: "a".repeat(40), approvedBy: "owner", approvedAt: "2026-12-05", writePaths: ["harness/evals/**", "docs/**"] }).task!;
+const task = validateTask({ schemaVersion: 1, taskId: "t", phase: "A2", baselineCommit: "a".repeat(40), approvedBy: "owner", approvedAt: "2026-12-05", writePaths: ["harness/evals/**", "docs/**"], approvedProtectedPaths: ["harness/evals/**"] }).task!;
 const ctx = (over: Partial<Context> = {}): Context => ({
   workspace: root, cwd: root, homes: [scratch], env: {}, platform: process.platform, copilotHome: path.join(scratch, ".copilot"), policy, task, isolation: { ok: true }, ...over,
 });

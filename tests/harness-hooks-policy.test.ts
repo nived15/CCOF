@@ -29,7 +29,7 @@ symlinkSync(outside, path.join(ws, "harness", "evals", "to-outside"), "junction"
 symlinkSync(path.join(ws, "harness", "hooks"), path.join(ws, "harness", "evals", "to-hooks"), "junction");
 linkSync(path.join(ws, "harness", "tiers.json"), path.join(ws, "harness", "evals", "hard.txt"));
 
-const task: Task = validateTask({ schemaVersion: 1, taskId: "t", phase: "A2", baselineCommit: "a".repeat(40), approvedBy: "owner", approvedAt: "2026-12-05", writePaths: ["harness/evals/**", "config/**", "docs/**"] }).task!;
+const task: Task = validateTask({ schemaVersion: 1, taskId: "t", phase: "A2", baselineCommit: "a".repeat(40), approvedBy: "owner", approvedAt: "2026-12-05", writePaths: ["harness/evals/**", "config/**", "docs/**"], approvedProtectedPaths: ["harness/evals/**"] }).task!;
 const ctx = (over: Partial<Context> = {}): Context => ({
   workspace: ws, cwd: ws, homes: [home], env: { LOCALAPPDATA: path.join(home, "local") }, platform: process.platform,
   copilotHome: path.join(home, ".copilot"), policy, task, isolation: { ok: true }, ...over,
@@ -40,6 +40,8 @@ const tool = (toolName: unknown, toolArgs: unknown, c = ctx()) => { const v = ev
 
 test("traversal, absolute paths and junctions are judged by where they really point", () => {
   assert.equal(write("harness/evals/a.txt"), "allow:OK");
+  // A3 (ADR-0060): grader assets are protected unless the owner approves them in the task file.
+  assert.equal(write("harness/evals/a.txt", ctx({ task: { ...task, approvedProtectedPaths: [] } })), "deny:PROTECTED_PATH");
   assert.equal(write("harness/evals/../../../outside/x.txt"), "deny:OUTSIDE_WORKSPACE");
   assert.equal(write(path.join(outside, "x.txt")), "deny:OUTSIDE_WORKSPACE");
   assert.equal(write("harness/evals/to-outside/x.txt"), "deny:OUTSIDE_WORKSPACE");
@@ -71,7 +73,9 @@ test("protected, generated, out-of-scope, rate-card and hard-linked writes are r
   assert.equal(write("config/rate-card.json"), "ask:RATE_CARD");
   assert.equal(write("harness/evals/hard.txt"), "ask:HARDLINK");
   assert.equal(write("harness/hooks/policy.json", ctx({ task: { ...task, approvedProtectedPaths: ["harness/hooks/policy.json"], writePaths: ["harness/**"] } })), "allow:OK");
-  assert.equal(write("harness/evals/a.txt", ctx({ task: null })), "deny:TASK_CONTEXT_MISSING");
+  // A3 moved harness/evals/** into the protected list, so the missing-task rule is checked on an ordinary path.
+  assert.equal(write("docs/a.md", ctx({ task: null })), "deny:TASK_CONTEXT_MISSING");
+  assert.equal(write("harness/evals/a.txt", ctx({ task: null })), "deny:PROTECTED_PATH");
 });
 
 test("credential locations and customer data are refused for reads and writes; Copilot's session folder is allowed", () => {
@@ -148,7 +152,7 @@ test("without a valid task context only reads are allowed; an unsafe environment
 });
 
 test("the task file is validated strictly; push, merge, remote and config can never be approved", () => {
-  const good = { schemaVersion: 1, taskId: "a3-x", phase: "A3", baselineCommit: "b".repeat(40), approvedBy: "owner", approvedAt: "2026-12-05", writePaths: ["harness/evals/**"] };
+  const good = { schemaVersion: 1, taskId: "a3-x", phase: "A3", baselineCommit: "b".repeat(40), approvedBy: "owner", approvedAt: "2026-12-05", writePaths: ["harness/evals/**"], approvedProtectedPaths: ["harness/evals/**"] };
   assert.equal(validateTask(good).ok, true);
   assert.deepEqual(validateTask(good).task!.git.includes("push"), false);
   for (const bad of [

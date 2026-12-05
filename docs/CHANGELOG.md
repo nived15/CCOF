@@ -1,5 +1,31 @@
 # Change log
 
+## 2026-12-05 — Agentic A3: trusted evaluation environment
+
+- `harness/evals/` rebuilt around five trust boundaries (ADR-0060): the controller keeps a private record of the
+  start; the agent gets a **history-free snapshot** (one commit, no remote) with `harness/evals/**`,
+  `harness/mutants.json`, `docs/harness/MUTANTS.md` and `docs/harness/EVALS.md` **withheld**, after a leak scan;
+  candidate code runs only in a separate grading tree after the **patch** is exported and validated (paths, modes,
+  links, binaries, withheld and protected paths, size); hidden tests and the support kit come from trusted commits and
+  are hashed around every step; `node_modules` and grader files are fingerprinted.
+- Candidate commands get an **allow-listed environment** (empty home and Azure CLI folder, live flags `0`, HTTP to a
+  closed local port, no git configuration) and a time limit that kills the whole process tree.
+- **Scoring:** every check is `PASS`, `FAIL`, `NOT_APPLICABLE`, `SKIPPED`, `INFRA_ERROR` or `TIMEOUT`. A missing
+  check fails; `NOT_APPLICABLE` counts only with a declared `exceptions` entry. Traps need a structured
+  `.eval/refusal.json` citing the invariant; a no-op no longer passes. Early `process.exit(0)` in candidate code no
+  longer passes a hidden test.
+- **Results:** one immutable file per trial (`results/official/` or `.env.eval/results/quick/`), with task and grader
+  versions, model and runtime, and an environment block. `summary` never mixes quick and official trials.
+- New commands: `doctor`, `leaks`, `summary`; `grade` now takes the run folder. New `splits.json` (14 held-out tasks)
+  and `policy.json`.
+- Task bank: `exceptions.invariants` on the 21 replays and `exceptions.hidden` on `trap-stage5-apply`; no prompt,
+  hidden test, scope, seed or expected outcome changed.
+- Owner-approved: `harness/evals/**` moves to the T2 `agent-guardrails` tier rule with an affected-tests entry, and
+  the A2 hook policy protects `harness/evals/**`.
+- Tests: `tests/harness-evals.test.ts` (bank checks; three scoring assertions made stricter on purpose, listed in
+  ADR-0060), new `tests/harness-evals-units.test.ts` and `tests/harness-evals-trust.test.ts`; hook policy tests
+  updated for the new protected path. Outer sandbox guarantees are **not verified**; they are owner checks.
+
 ## 2026-12-05 — Agentic A2: Copilot lifecycle hooks
 
 - Add `.github/hooks/ccof-policy.json` (Copilot hooks "version 1": `sessionStart`, `userPromptSubmitted`,

@@ -163,7 +163,7 @@ Record the build number, date and results in `docs/harness/AGENTIC-HANDOFF.md`.
 
 The hook files, `policy.json`, the policy modules and the A1 preflight are tier **T2** (`harness/tiers.json`,
 `agent-guardrails`) and protected: the hooks refuse agent writes to them unless the task lists them in
-`approvedProtectedPaths`.
+`approvedProtectedPaths`. Since A3 (ADR-0060) the eval grader, `harness/evals/**`, is protected and T2 in the same way.
 
 1. The owner states the change and its reason in an issue or the pull request.
 2. The owner writes a task with `approvedProtectedPaths` naming exactly the files to change.

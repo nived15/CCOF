@@ -190,6 +190,21 @@ change to how `node_modules` is provided.
 
 **Out of scope.** Changing task content or expected outcomes; adding tasks (A7/A9 may); hosted grading services.
 
+**As built (2026-12-05, ADR-0060).** Differences from the proposal above, with reasons:
+- The environment builder is `harness/evals/sandbox.mjs`, not `harness/agent/agent-env.mjs`: only the grader uses it
+  today; A5 can move it if agents need it.
+- Grader-owned files are not only restored: the agent never gets them. The agent works in a history-free snapshot
+  with answer keys withheld; candidate code runs in a separate grading tree after patch validation (boundaries A–E).
+- The support kit comes from the commit the hidden tests come from (the release for a replay), because two releases
+  changed a helper that their hidden tests need.
+- `node_modules` stays a link to the controller's checkout (no change to how it is provided), with fingerprints
+  before and after the agent and the candidate. Copying or `npm ci` per trial is left for the owner (alternatives in
+  ADR-0060).
+- The tier is T2, not T1: the owner moved `harness/evals/**` to the `agent-guardrails` rule and protected it in the
+  hook policy.
+- Added beyond the proposal: explicit check states, declared exceptions, structured refusals, early-exit detection,
+  immutable per-trial results, `leaks`, `summary`, and held-out splits.
+
 ---
 
 ## A4 — Context engineering

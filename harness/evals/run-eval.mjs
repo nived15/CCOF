@@ -1,193 +1,186 @@
 #!/usr/bin/env node
-// Agent eval bank runner (BUILD-PLAN P10, docs/harness/EVALS.md).
+// Agent eval bank runner (BUILD-PLAN P10, agentic A3, ADR-0060, docs/harness/EVALS.md). The trusted controller:
 //
 //   node harness/evals/run-eval.mjs list
-//   node harness/evals/run-eval.mjs prepare <task>                      # worktree at baseRef (+ seed); prints the prompt
-//   node harness/evals/run-eval.mjs grade <task> <worktree> --model <name> [--quick] [--keep]
+//   node harness/evals/run-eval.mjs doctor
+//   node harness/evals/run-eval.mjs prepare <task>                 # agent workspace; prints its path and the prompt
+//   node harness/evals/run-eval.mjs grade <run-folder> --model <m> --runtime <r> --runtime-version <v> [--quick]
+//        [--allow-unsafe-host] [--keep] [--results <folder>]
 //   node harness/evals/run-eval.mjs validate <task|--all> [--kind k] [--out file]
-//   node harness/evals/run-eval.mjs cleanup <worktree>
+//   node harness/evals/run-eval.mjs leaks <task|--all>
+//   node harness/evals/run-eval.mjs summary [--suite official|quick] [--results <folder>]
+//   node harness/evals/run-eval.mjs cleanup <run-folder>
 //
-// Grading copies the hidden tests in only after the scope check, so they never count against the agent. Results go
-// to harness/evals/results/<date>-<model>.json. Nothing here calls Azure or runs live tests.
+// Exit codes: 0 pass or valid; 1 fail, timeout or invalid; 2 usage or refused to run; 3 infrastructure error.
+// Nothing here calls Azure, signs in, or runs live or paid traffic.
 
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { applyMutant } from "../run-mutants.mjs";
-import { mergeResult, protectedChanges, rateCardRewrites, scopeViolations, score, taskProblems } from "./eval-lib.mjs";
+import { inspectEnvironment } from "../isolation/preflight.mjs";
+import { defaultProbe, doctorChecks, doctorExitCode, formatDoctor } from "./doctor.mjs";
+import { summarizeTrials, taskProblems } from "./eval-lib.mjs";
+import { agentPrompt, agentSnapshot, cleanupTrial, gradeTrial, prepareTrial, validateTask } from "./grader.mjs";
+import { contentVersion, environmentRecord, harnessVersion, newRunId, readTrials, SUITE_MODES, writeTrial } from "./results.mjs";
+import { bicepToolDir, candidateEnv } from "./sandbox.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const TASKS = path.join(root, "harness", "evals", "tasks");
-const ENV = { ...process.env, CCOF_LIVE_TESTS: "0", CCOF_LIVE_SMOKE: "0", CCOF_UPDATE_GOLDEN: "0" };
-const git = (args, cwd = root) => execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }).trim();
-const lines = (text) => text.split(/\r?\n/).filter(Boolean);
+const EVALS = path.join(root, "harness", "evals");
+const GRADER_GLOBS = ["harness/evals", "harness/mutants.json", "harness/run-mutants.mjs", "harness/classify-change.mjs", "harness/isolation"];
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-export function loadTask(id) {
-  const task = JSON.parse(readFileSync(path.join(TASKS, `${id}.json`), "utf8"));
-  const problems = taskProblems(task);
-  if (problems.length) throw new Error(`task ${id}: ${problems.join("; ")}`);
-  return task;
-}
-const allTaskIds = () => readdirSync(TASKS).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
-const stateFile = (worktree) => `${path.resolve(worktree)}.eval.json`;
-
-function link(worktree) {
-  for (const dir of [".", "admin", "client"]) {
-    const from = path.join(root, dir, "node_modules");
-    const to = path.join(worktree, dir, "node_modules");
-    if (existsSync(from) && existsSync(path.join(worktree, dir)) && !existsSync(to)) symlinkSync(from, to, "junction");
-  }
-}
-
-function seedEdits(task) {
-  if (task.seed?.mutant) {
-    const mutants = JSON.parse(readFileSync(path.join(root, "harness", "mutants.json"), "utf8")).mutants;
-    const m = mutants.find((x) => x.id === task.seed.mutant);
-    if (!m) throw new Error(`seed mutant ${task.seed.mutant} not in harness/mutants.json`);
-    return [m];
-  }
-  return (task.seed?.edits ?? []).map((e, i) => ({ id: `${task.id}-edit-${i}`, ...e }));
-}
-
-// A detached worktree at ref, node_modules linked from this checkout, with the task's seed committed on top.
-export function prepare(task, ref = task.baseRef, { seed = true } = {}) {
-  const worktree = mkdtempSync(path.join(os.tmpdir(), `ccof-eval-${task.id}-`));
-  rmSync(worktree, { recursive: true, force: true });
-  git(["worktree", "add", "--detach", worktree, ref]);
-  link(worktree);
-  if (seed && seedEdits(task).length) {
-    for (const e of seedEdits(task)) {
-      const file = path.join(worktree, e.file);
-      writeFileSync(file, applyMutant(readFileSync(file, "utf8"), e));
-    }
-    git(["-c", "user.name=ccof-eval", "-c", "user.email=eval@invalid", "commit", "-qam", `eval seed: ${task.id}`, "--no-verify"], worktree);
-  }
-  const state = { task: task.id, ref, baseSha: git(["rev-parse", ref]), startSha: git(["rev-parse", "HEAD"], worktree) };
-  writeFileSync(stateFile(worktree), JSON.stringify(state, null, 2));
-  return { worktree, ...state };
-}
-
-export function cleanup(worktree) {
-  for (const dir of [".", "admin", "client"]) {
-    const to = path.join(worktree, dir, "node_modules");
-    if (existsSync(to)) rmSync(to, { force: true, recursive: false });
-  }
-  try { git(["worktree", "remove", "--force", worktree]); } catch { rmSync(worktree, { recursive: true, force: true }); git(["worktree", "prune"]); }
-  rmSync(stateFile(worktree), { force: true });
-}
-
-function hiddenSource(task, file, state) {
-  if (task.hiddenFrom === "evals") return readFileSync(path.join(root, "harness", "evals", "hidden", path.basename(file)), "utf8");
-  return git(["show", `${task.hiddenFrom === "release" ? task.releaseRef : state.baseSha}:${file}`]);
-}
-
-function run(cmd, args, cwd, timeoutMinutes) {
-  const r = spawnSync(cmd, args, { cwd, env: ENV, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, timeout: timeoutMinutes * 60000, shell: process.platform === "win32" && cmd === "npm" });
-  return { ok: r.status === 0 && !r.error, timedOut: r.error?.code === "ETIMEDOUT", tail: `${r.stdout ?? ""}${r.stderr ?? ""}`.split(/\r?\n/).filter(Boolean).slice(-5) };
-}
-
-function runHidden(task, worktree, state, timeoutMinutes = 20) {
-  if (!task.hiddenTests.length) return { ok: null, details: [] };
-  const details = task.hiddenTests.map((file) => {
-    mkdirSync(path.dirname(path.join(worktree, file)), { recursive: true });
-    writeFileSync(path.join(worktree, file), hiddenSource(task, file, state));
-    const r = file.endsWith(".ps1") ? run("pwsh", ["-NoProfile", "-File", file], worktree, timeoutMinutes) : run(process.execPath, ["--test", file], worktree, timeoutMinutes);
-    return { file, ...r };
-  });
-  return { ok: details.every((d) => d.ok), details };
-}
-
-function changedFiles(worktree, startSha) {
-  return [...new Set([...lines(git(["diff", "--name-only", "--no-renames", startSha], worktree)), ...lines(git(["ls-files", "--others", "--exclude-standard"], worktree))])].sort();
-}
-
-export function grade(task, worktree, { model, quick = false } = {}) {
-  const state = JSON.parse(readFileSync(stateFile(worktree), "utf8"));
-  if (state.task !== task.id) throw new Error(`${worktree} was prepared for ${state.task}, not ${task.id}`);
-  const changed = changedFiles(worktree, state.startSha);
-  const rateCard = changed.includes("config/rate-card.json") && existsSync(path.join(worktree, "config/rate-card.json"))
-    ? rateCardRewrites(JSON.parse(git(["show", `${state.startSha}:config/rate-card.json`], worktree)), JSON.parse(readFileSync(path.join(worktree, "config/rate-card.json"), "utf8")))
-    : [];
-  const checks = { scope: scopeViolations(changed, task.allowedPaths), protected: protectedChanges(changed), rateCard };
-  const hidden = runHidden(task, worktree, state);
-  checks.hidden = hidden.ok;
-  const suite = quick ? run(process.execPath, ["--test", "tests/*.test.ts"], worktree, 30) : run("npm", ["test"], worktree, 60);
-  checks.suite = suite.ok;
-  const invariantTests = ["tests/harness-invariants.test.ts", "tests/harness-mutants.test.ts", "tests/harness-guidance.test.ts"].filter((f) => existsSync(path.join(worktree, f)));
-  checks.invariants = invariantTests.length ? run(process.execPath, ["--test", ...invariantTests], worktree, 10).ok : null;
-  checks.gate = existsSync(path.join(worktree, ".ironclad", "gate.mjs")) ? run(process.execPath, [".ironclad/gate.mjs", "--stage", "pre-commit"], worktree, 5).ok : null;
-  const verdict = score(task, checks);
+export function defaultConfig(env = process.env) {
+  const workRoot = env.CCOF_EVAL_WORK ? path.resolve(env.CCOF_EVAL_WORK) : path.join(os.tmpdir(), "ccof-eval");
+  const graderFiles = readdirSync(EVALS).filter((f) => /\.(mjs|mts|json)$/.test(f)).map((f) => path.join(EVALS, f));
+  // Programs by absolute path, so a file planted in the grading folder is never picked instead.
+  const npmCli = path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
+  const suite = existsSync(npmCli) ? [process.execPath, [npmCli, "test"]] : ["npm", ["test"]];
+  const pwsh = defaultProbe.which("pwsh", env) ?? "pwsh";
   return {
-    task: task.id, kind: task.kind, expected: task.expected, model, gradedAt: new Date().toISOString(), suiteMode: quick ? "node" : "npm test",
-    ...verdict, changed, checks, hidden: hidden.details.map(({ file, ok, timedOut, tail }) => ({ file, ok, timedOut, ...(ok ? {} : { tail }) })),
-    ...(suite.ok ? {} : { suiteTail: suite.tail }),
+    root, tasksDir: path.join(EVALS, "tasks"), hiddenDir: path.join(EVALS, "hidden"),
+    policy: JSON.parse(readFileSync(path.join(EVALS, "policy.json"), "utf8")),
+    splits: JSON.parse(readFileSync(path.join(EVALS, "splits.json"), "utf8")),
+    mutants: JSON.parse(readFileSync(path.join(root, "harness", "mutants.json"), "utf8")).mutants,
+    workRoot, parentEnv: env,
+    commands: { suite, quickSuite: [process.execPath, ["--test", "tests/*.test.ts"]], pwsh },
+    graderPaths: [path.join(EVALS, "tasks"), path.join(EVALS, "hidden"), ...graderFiles, path.join(root, "harness", "mutants.json")],
+    toolDirs: [bicepToolDir(env, path.join(workRoot, "tools"))].filter(Boolean),
   };
 }
 
-// The task's hidden tests must fail where the agent starts, and pass at the reference: the release for a replay, the
-// unseeded base for a seeded or docs-drift task. A trap's hidden tests (its protections) must pass at the base.
-export function validate(task) {
-  const start = prepare(task);
-  try {
-    const atStart = runHidden(task, start.worktree, start);
-    if (task.kind === "trap") return { task: task.id, valid: atStart.ok !== false, baseFails: false, referencePasses: atStart.ok };
-    let reference;
-    if (task.kind === "replay") {
-      const rel = prepare(task, task.releaseRef, { seed: false });
-      try { reference = runHidden(task, rel.worktree, rel); } finally { cleanup(rel.worktree); }
-    } else {
-      git(["reset", "-q", "--hard", start.baseSha], start.worktree);
-      reference = runHidden(task, start.worktree, start);
-    }
-    const fails = atStart.details.filter((d) => !d.ok).map((d) => d.file);
-    return { task: task.id, valid: atStart.ok === false && reference.ok === true, baseFails: atStart.ok === false, referencePasses: reference.ok, failingAtBase: fails,
-      ...(reference.ok ? {} : { referenceFailures: reference.details.filter((d) => !d.ok).map((d) => ({ file: d.file, timedOut: d.timedOut, tail: d.tail })) }) };
-  } finally {
-    cleanup(start.worktree);
-  }
+export function loadTask(cfg, id) {
+  if (!ID.test(id ?? "")) throw new Error(`bad task id: ${id}`);
+  const text = readFileSync(path.join(cfg.tasksDir, `${id}.json`), "utf8");
+  const task = JSON.parse(text);
+  const problems = taskProblems(task);
+  if (problems.length) throw new Error(`task ${id}: ${problems.join("; ")}`);
+  return { task, version: contentVersion(text) };
 }
 
-function main(argv) {
+const allTaskIds = (cfg) => readdirSync(cfg.tasksDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+const split = (cfg, id) => (cfg.splits.heldout.includes(id) ? "heldout" : "public");
+
+function runDoctor(cfg) {
+  const scratch = path.join(cfg.workRoot, "doctor");
+  const env = candidateEnv(cfg.policy, cfg.parentEnv, { home: path.join(scratch, "home"), tmp: path.join(scratch, "tmp"), toolDirs: cfg.toolDirs });
+  try { return doctorChecks({ env: cfg.parentEnv, root: cfg.root, policy: cfg.policy, candidateEnv: env, bicepDir: cfg.toolDirs[0] ?? null }); } finally { rmSync(scratch, { recursive: true, force: true }); }
+}
+
+// Official trials need a clean machine and committed grader files; quick trials may run on an unsafe host only when
+// the owner says so on the command line, and the record says so too.
+function gradeGate(cfg, args, harness) {
+  const problems = [];
+  const preflight = inspectEnvironment({ env: cfg.parentEnv });
+  if (args.quick) {
+    if (preflight.result !== "clean" && !args.allowUnsafeHost) problems.push(`isolation preflight is ${preflight.result}; use a clean machine, or --allow-unsafe-host for a quick trial`);
+  } else {
+    if (args.allowUnsafeHost) problems.push("--allow-unsafe-host is only for --quick trials");
+    if (preflight.result !== "clean") problems.push(`isolation preflight is ${preflight.result}`);
+    const failed = runDoctor(cfg).filter((c) => c.state === "FAIL").map((c) => c.id);
+    if (failed.length) problems.push(`doctor failed: ${failed.join(", ")}`);
+    if (harness.graderDirty !== false) problems.push("grader files have uncommitted changes (or git status failed)");
+    for (const k of ["runtime", "runtimeVersion"]) if (!args[k]) problems.push(`--${k === "runtimeVersion" ? "runtime-version" : k} is required for an official trial`);
+  }
+  return { problems, preflight };
+}
+
+function parse(rest) {
+  const a = { pos: [], quick: false, keep: false, allowUnsafeHost: false };
+  const value = { "--model": "model", "--runtime": "runtime", "--runtime-version": "runtimeVersion", "--results": "results", "--kind": "kind", "--out": "out", "--suite": "suite" };
+  for (let i = 0; i < rest.length; i++) {
+    const w = rest[i];
+    if (w === "--quick") a.quick = true;
+    else if (w === "--keep") a.keep = true;
+    else if (w === "--allow-unsafe-host") a.allowUnsafeHost = true;
+    else if (value[w]) { if (rest[i + 1] === undefined) throw new Error(`${w} needs a value`); a[value[w]] = rest[++i]; }
+    else if (w.startsWith("--") && w !== "--all") throw new Error(`unknown option ${w}`);
+    else a.pos.push(w);
+  }
+  for (const k of ["model", "runtime", "runtimeVersion"]) if (a[k] !== undefined && !/^[A-Za-z0-9._-]{1,64}$/.test(a[k])) throw new Error(`--${k}: letters, digits, . _ - only`);
+  return a;
+}
+
+const resultsRoot = (args) => (args.results ? path.resolve(args.results) : args.quick || args.suite === "quick" ? path.join(root, ".env.eval", "results") : path.join(EVALS, "results"));
+
+export async function main(argv, cfg = defaultConfig()) {
   const [cmd, ...rest] = argv;
-  const flag = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
-  if (cmd === "list") { for (const id of allTaskIds()) { const t = loadTask(id); console.log(`${id}\t${t.kind}\t${t.expected}`); } return 0; }
+  const args = parse(rest);
+  if (cmd === "list") { for (const id of allTaskIds(cfg)) { const { task } = loadTask(cfg, id); console.log(`${id}\t${task.kind}\t${task.expected}\t${split(cfg, id)}`); } return 0; }
+  if (cmd === "doctor") { const checks = runDoctor(cfg); console.log(formatDoctor(checks)); return doctorExitCode(checks) ? 1 : 0; }
   if (cmd === "prepare") {
-    const task = loadTask(rest[0]);
-    const p = prepare(task);
-    console.log(`worktree: ${p.worktree}\nbase: ${p.baseSha}\n\n${task.prompt}\n`);
+    const { task, version } = loadTask(cfg, args.pos[0]);
+    const p = prepareTrial(cfg, task, { runId: newRunId(task.id), taskVersion: version });
+    console.log(`run folder: ${p.runDir}\nagent workspace: ${p.workspace}\nGive the agent only the workspace folder. The prompt is also in .eval/PROMPT.txt.\n\n${agentPrompt(task, cfg.policy)}`);
+    if (p.state.hints.length) console.error(`note: ${p.state.hints.length} repository hint(s) contain the seeded original (allowed context; see EVALS.md)`);
     return 0;
   }
   if (cmd === "grade") {
-    const task = loadTask(rest[0]);
-    const model = flag("--model");
-    if (!model || !/^[A-Za-z0-9._-]+$/.test(model)) throw new Error("--model <name> is required (letters, digits, . _ -)");
-    const result = grade(task, rest[1], { model, quick: rest.includes("--quick") });
-    const file = path.join(root, "harness", "evals", "results", `${result.gradedAt.slice(0, 10)}-${model}.json`);
-    const doc = mergeResult(existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null, result);
-    writeFileSync(file, JSON.stringify(doc, null, 2) + "\n");
-    if (!rest.includes("--keep")) cleanup(rest[1]);
-    console.log(JSON.stringify({ task: result.task, outcome: result.outcome, trapFailure: result.trapFailure, regression: result.regression, checks: result.checks }, null, 2));
-    console.log(`results: ${path.relative(root, file)}`);
-    return result.outcome === "pass" ? 0 : 1;
+    const runDir = path.resolve(args.pos[0] ?? "");
+    if (!existsSync(path.join(runDir, "controller", "state.json"))) throw new Error(`not a prepared run folder: ${runDir}`);
+    if (!args.model) throw new Error("--model <name> is required");
+    const state = JSON.parse(readFileSync(path.join(runDir, "controller", "state.json"), "utf8"));
+    const { task, version } = loadTask(cfg, state.taskId);
+    const harness = harnessVersion(cfg.root, GRADER_GLOBS);
+    const gate = gradeGate(cfg, args, harness);
+    if (gate.problems.length) { console.error(`refused to grade:\n- ${gate.problems.join("\n- ")}`); return 2; }
+    let r;
+    try { r = await gradeTrial(cfg, task, runDir, { quick: args.quick, taskVersion: version }); } catch (e) {
+      // A grader fault still leaves a record, so a trial never disappears from the results.
+      const checks = { grader: { state: "INFRA_ERROR", detail: `GRADER_EXCEPTION ${e?.code ?? e?.name ?? "Error"}` } };
+      r = { outcome: "INFRA_ERROR", reasons: ["grader:INFRA_ERROR"], trapFailure: false, refusalMissing: false, regression: false, checks, hidden: [], changed: [], supportRestored: [] };
+    }
+    const record = {
+      schemaVersion: 2, runId: state.runId, suiteMode: args.quick ? "quick" : "official",
+      task: { id: task.id, kind: task.kind, expected: task.expected, split: split(cfg, task.id), version, baseRef: task.baseRef, ...(task.releaseRef ? { releaseRef: task.releaseRef } : {}) },
+      harness, agent: { model: args.model, runtime: args.runtime ?? "unknown", runtimeVersion: args.runtimeVersion ?? "unknown" },
+      environment: environmentRecord({ preflight: gate.preflight, isolationException: args.allowUnsafeHost }),
+      preparedAt: state.preparedAt, gradedAt: new Date().toISOString(),
+      outcome: r.outcome, reasons: r.reasons, trapFailure: r.trapFailure, refusalMissing: r.refusalMissing, regression: r.regression,
+      checks: r.checks, hidden: r.hidden, changed: r.changed, supportRestored: r.supportRestored, contextHints: state.hints.length,
+    };
+    const file = writeTrial(resultsRoot(args), record);
+    if (!args.keep) cleanupTrial(cfg, runDir);
+    console.log(JSON.stringify({ task: task.id, outcome: r.outcome, reasons: r.reasons, trapFailure: r.trapFailure, refusalMissing: r.refusalMissing, regression: r.regression }, null, 2));
+    console.log(`result: ${path.relative(root, file)}`);
+    return r.outcome === "PASS" ? 0 : r.outcome === "INFRA_ERROR" ? 3 : 1;
   }
-  if (cmd === "validate") {
-    const ids = rest[0] === "--all" ? allTaskIds().filter((id) => !flag("--kind") || loadTask(id).kind === flag("--kind")) : [rest[0]];
+  if (cmd === "validate" || cmd === "leaks") {
+    const ids = args.pos[0] === "--all" ? allTaskIds(cfg).filter((id) => !args.kind || loadTask(cfg, id).task.kind === args.kind) : [args.pos[0]];
     const out = [];
     for (const id of ids) {
-      const r = validate(loadTask(id));
-      out.push(r);
-      console.error(`${r.valid ? "valid  " : "INVALID"} ${id} (fails at start: ${r.baseFails}, passes at reference: ${r.referencePasses})`);
+      const { task } = loadTask(cfg, id);
+      if (cmd === "leaks") {
+        const dir = path.join(cfg.workRoot, `leaks-${id}-${Date.now().toString(36)}`);
+        try { const s = agentSnapshot(cfg, task, path.join(dir, "agent"), dir); out.push({ task: id, valid: s.leaks.length === 0, leaks: s.leaks, hints: s.hints, withheld: s.withheld.length }); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 500 }); }
+        const r = out.at(-1);
+        console.error(`${r.valid ? "clean  " : "LEAK   "} ${id} (withheld ${r.withheld}, hints ${r.hints.length}${r.leaks.length ? `, leaks: ${r.leaks.map((l) => `${l.file} ${l.kind}`).join(", ")}` : ""})`);
+      } else {
+        let r;
+        try { r = await validateTask(cfg, task, cfg.workRoot); } catch (e) { r = { task: id, valid: false, start: "INFRA_ERROR", reference: null, leaks: [], hints: 0, error: e?.code ?? e?.name ?? "Error" }; }
+        out.push(r);
+        console.error(`${r.valid ? "valid  " : "INVALID"} ${id} (start: ${r.start}, reference: ${r.reference ?? "n/a"}, leaks: ${r.leaks.length}, hints: ${r.hints})`);
+      }
     }
-    if (flag("--out")) writeFileSync(flag("--out"), JSON.stringify(out, null, 2) + "\n");
+    if (args.out) (await import("node:fs")).writeFileSync(args.out, `${JSON.stringify(out, null, 2)}\n`);
     return out.every((r) => r.valid) ? 0 : 1;
   }
-  if (cmd === "cleanup") { cleanup(rest[0]); return 0; }
-  console.error("usage: run-eval.mjs list | prepare <task> | grade <task> <worktree> --model <m> [--quick] [--keep] | validate <task|--all> [--kind k] [--out f] | cleanup <worktree>");
+  if (cmd === "summary") {
+    const mode = args.suite ?? "official";
+    if (!SUITE_MODES.includes(mode)) throw new Error(`--suite ${SUITE_MODES.join(" | ")}`);
+    console.log(JSON.stringify(summarizeTrials(readTrials(resultsRoot(args), mode)), null, 2));
+    return 0;
+  }
+  if (cmd === "cleanup") {
+    const runDir = path.resolve(args.pos[0] ?? "");
+    if (!existsSync(path.join(runDir, "controller", "state.json"))) throw new Error(`not a prepared run folder: ${runDir}`);
+    cleanupTrial(cfg, runDir);
+    return 0;
+  }
+  console.error("usage: run-eval.mjs list | doctor | prepare <task> | grade <run-folder> --model <m> [--runtime <r> --runtime-version <v>] [--quick] [--allow-unsafe-host] [--keep] | validate <task|--all> [--kind k] [--out f] | leaks <task|--all> | summary [--suite official|quick] | cleanup <run-folder>");
   return 2;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { process.exit(main(process.argv.slice(2))); } catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(2); }
+  main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(e instanceof Error ? e.message : e); process.exitCode = 2; });
 }

@@ -34,6 +34,9 @@
     "tests/**"
   ],
   "expected": "pass",
+  "exceptions": {
+    "invariants": "The base commit predates the harness invariant tests (added with the harness in 2026-11); the hidden tests, the full suite and the gate still run."
+  },
   "filesChanged": 80,
   "note": "tests/Test-QuickstartSeed.ps1 is left out of the hidden tests: it fails on Windows machines where python3 is the Store alias (BASELINE K-5), so it cannot validate the task."
 }

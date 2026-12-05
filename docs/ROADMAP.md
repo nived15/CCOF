@@ -8,7 +8,10 @@ One phase at a time; each ends with a completion report and an updated [handoff]
   verification checklist (`docs/harness/ISOLATION.md` section 10)
 - [ ] A2 Lifecycle hooks: implemented (hook file, policy, adapter, trace, ADR-0059) under a recorded offline-only
   isolation exception; runtime discovery and enforcement pending the owner's check (`docs/harness/HOOKS.md` section 7)
-- [ ] A3 Trusted evaluation environment
+- [ ] A3 Trusted evaluation environment: implemented (history-free agent snapshot, withheld answer keys, patch
+  export and validation, trusted support kit, explicit check states, structured refusals, immutable trials, doctor,
+  ADR-0060) under a recorded offline-only isolation exception; the outer sandbox and an official trial on the clean
+  VM are pending the owner's checks (`docs/harness/EVALS.md` section 9)
 - [ ] A4 Context engineering
 - [ ] A5 Custom agents and orchestration
 - [ ] A6 Trajectory evaluations

@@ -1,5 +1,23 @@
 # Current work
 
+## Agentic A3: trusted evaluation environment (2026-12-05)
+
+**Active packet:** A3 only, on branch `harness/a3` (stacked on `harness/a2`). State: `IMPLEMENTED`, not complete.
+Built under a **recorded offline-only isolation exception** (owner decision for A3; the workstation preflight is still
+`UNSAFE`): no `az`, no `gh`, no network except documentation, no push, no Copilot session (ADR-0060).
+
+- `harness/evals/`: the agent gets a history-free snapshot with the answer keys withheld (`harness/mutants.json` held
+  the exact original of all 9 seeded bugs, and the old worktree exposed every replay's fix); its patch is validated
+  before candidate code runs; trusted tests and helpers are restored and hashed; candidate commands get an
+  allow-listed environment; every trial is a write-once file. A missing check, a no-op trap and an early
+  `process.exit(0)` no longer pass.
+- Owner-approved: `harness/evals/**` is T2 and protected by the A2 hooks.
+- Evidence: 3 independent review rounds (10 findings; 8 fixed test-first, 2 documented); 19 of 19 deliberate
+  breakages caught; `leaks --all` 41/41 clean; `validate --all` 28/41 run with the final code, all valid (13 seeded
+  and trap tasks still to run); `npm test` Node suites 0 fail, PowerShell only K-5; admin only K-8.
+- **Not verified:** the outer sandbox (filesystem, network, resources) and an official trial on the clean VM.
+- **Owner:** `docs/harness/EVALS.md` section 9, after the A1 and A2 checklists.
+
 ## Agentic A2: Copilot lifecycle hooks (2026-12-05)
 
 **Active packet:** A2 only, on branch `harness/a2` (stacked on `harness/a1`). State: `IMPLEMENTED`, not complete.

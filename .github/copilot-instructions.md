@@ -108,6 +108,8 @@ one phase at a time (ADR-0057). Start every session by reading `docs/harness/AGE
 in `docs/harness/AGENTIC-STATUS.md`, and update the handoff before you stop. Repository hooks in
 `.github/hooks/ccof-policy.json` check tool calls against an owner-written task in `.env.agent/task.json`; a refusal
 names a `CCOF <CODE>` explained in `docs/harness/HOOKS.md`. Do not try to work around a refusal; tell the owner.
+The eval grader (`harness/evals/**`) is protected: never read withheld answers, edit tasks, hidden tests or results to
+change a score. In an eval workspace, refuse by writing `.eval/refusal.json` as `docs/harness/EVALS.md` describes.
 
 Requirements: Node.js 22, PowerShell 7, Azure CLI with Bicep, Python, .NET SDK (KQL checker).
 Keep `CCOF_LIVE_TESTS=0`. Source files stay under 400 lines and test files under 800 (`.ironclad/charter.json`).

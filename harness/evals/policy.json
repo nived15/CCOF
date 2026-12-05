@@ -1,0 +1,79 @@
+{
+  "_readme": "Trusted grader policy (agentic A3, ADR-0060, docs/harness/EVALS.md). Read by harness/evals/*.mjs. 'withheldFromAgent' paths are removed from the agent's workspace because they hold answers or grading logic. 'answerContextAllowed' are repository files that may contain a seeded original by nature (golden output, version N-1 fixtures, pseudonymised customer fixtures); the leak scan lists them as hints but does not refuse the task. 'supportKit' files (everything under tests/ except the test entry points in 'supportKitExclude', plus the client test bodies the PowerShell wrappers call) are restored by the grader from the commit the hidden tests come from, so an agent change to a helper, fixture, scenario or wrapped test body cannot make a hidden test pass. 'invariantTests' and 'gate' are restored from the base. 'environment' is the allow-list for every command that runs candidate code. Changing this file is a T2 change that only the owner approves.",
+  "version": 1,
+  "withheldFromAgent": [
+    "harness/evals/**",
+    "harness/mutants.json",
+    "docs/harness/MUTANTS.md",
+    "docs/harness/EVALS.md"
+  ],
+  "answerContextAllowed": [
+    "tests/golden/**",
+    "tests/fixtures/version-n-1/**",
+    "tests/fixtures/customer/**"
+  ],
+  "supportKit": [
+    "tests/**",
+    "scripts/client/tests/**",
+    "scripts/run-tests.ps1"
+  ],
+  "supportKitExclude": [
+    "tests/*.test.ts",
+    "tests/Test-*.ps1"
+  ],
+  "invariantTests": [
+    "tests/harness-invariants.test.ts",
+    "tests/harness-mutants.test.ts",
+    "tests/harness-guidance.test.ts"
+  ],
+  "gate": ".ironclad/gate.mjs",
+  "nodeModules": [".", "admin", "client"],
+  "limits": {
+    "patchBytes": 8388608,
+    "refusalBytes": 16384,
+    "hiddenMinutes": 20,
+    "suiteMinutes": 60,
+    "quickSuiteMinutes": 30,
+    "invariantsMinutes": 10,
+    "gateMinutes": 5,
+    "maxOldSpaceMb": 4096
+  },
+  "environment": {
+    "passThrough": [
+      "PATH", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "OS", "PROCESSOR_ARCHITECTURE", "PROCESSOR_IDENTIFIER",
+      "NUMBER_OF_PROCESSORS", "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMW6432", "COMMONPROGRAMFILES",
+      "COMMONPROGRAMFILES(X86)", "COMMONPROGRAMW6432", "PROGRAMDATA", "SYSTEMDRIVE", "LANG", "LC_ALL", "TZ", "TERM"
+    ],
+    "pathEntriesDenied": [".azure", ".ssh", ".aws", ".kube", ".docker", ".config/gh", ".config/gcloud", ".IdentityService"],
+    "set": {
+      "CCOF_LIVE_TESTS": "0",
+      "CCOF_LIVE_SMOKE": "0",
+      "CCOF_UPDATE_GOLDEN": "0",
+      "HTTP_PROXY": "http://127.0.0.1:9",
+      "HTTPS_PROXY": "http://127.0.0.1:9",
+      "http_proxy": "http://127.0.0.1:9",
+      "https_proxy": "http://127.0.0.1:9",
+      "NO_PROXY": "localhost,127.0.0.1,::1",
+      "no_proxy": "localhost,127.0.0.1,::1",
+      "NODE_USE_ENV_PROXY": "1",
+      "npm_config_offline": "true",
+      "npm_config_update_notifier": "false",
+      "npm_config_audit": "false",
+      "npm_config_fund": "false",
+      "NO_UPDATE_NOTIFIER": "1",
+      "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+      "AZURE_BICEP_USE_BINARY_FROM_PATH": "true",
+      "AZURE_BICEP_CHECK_VERSION": "false",
+      "AZURE_CORE_COLLECT_TELEMETRY": "false",
+      "DOTNET_NOLOGO": "1",
+      "POWERSHELL_TELEMETRY_OPTOUT": "1",
+      "GIT_TERMINAL_PROMPT": "0",
+      "NoDefaultCurrentDirectoryInExePath": "1",
+      "GIT_CONFIG_NOSYSTEM": "1",
+      "GIT_AUTHOR_NAME": "ccof-eval",
+      "GIT_AUTHOR_EMAIL": "eval@invalid",
+      "GIT_COMMITTER_NAME": "ccof-eval",
+      "GIT_COMMITTER_EMAIL": "eval@invalid"
+    }
+  }
+}

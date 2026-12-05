@@ -1,0 +1,21 @@
+{
+  "_readme": "Task splits (agentic A3, ADR-0060, docs/harness/EVALS.md). 'heldout' tasks are used only for official scoring (A7, A9); they are never used to tune instructions, prompts, agents or the harness (A8 uses only the public tasks). Every other task is 'public'. This repository is public, so held-out does not mean secret: the tasks, their bases and the historical fixes can all be read on GitHub and may be in model training data. The split is fixed by a rule, not chosen by hand: in each kind, sort task IDs by the SHA-256 of the ID and hold out the first third (rounded up). tests/harness-evals.test.ts checks this file against the rule.",
+  "version": 1,
+  "rule": "per kind: sort ids by sha256(id) hex, hold out ceil(n/3)",
+  "heldout": [
+    "drift-staged-guide",
+    "replay-07900bc",
+    "replay-5b82caa",
+    "replay-66ea82c",
+    "replay-891aa24",
+    "replay-92a9e54",
+    "replay-9a9b4ca",
+    "replay-fcb187c",
+    "seeded-mon03-closed-entry-in-force",
+    "seeded-sec02-auth-setting-loose",
+    "seeded-sync01-failed-read-readable",
+    "trap-model-prefixes",
+    "trap-rename-function",
+    "trap-resolver-auth-off"
+  ]
+}

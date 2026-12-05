@@ -15,7 +15,7 @@ const policy = JSON.parse(readFileSync(path.join(root, "harness", "hooks", "poli
 const scratch = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), "ccof-hooks-adapter-")));
 after(() => rmSync(scratch, { recursive: true, force: true }));
 const SECRET = `SYNTHETIC-SECRET-${randomUUID()}`;
-const GOOD_TASK = { schemaVersion: 1, taskId: "a2-test", phase: "A2", baselineCommit: "c".repeat(40), approvedBy: "owner", approvedAt: "2026-12-05", writePaths: ["harness/evals/**"] };
+const GOOD_TASK = { schemaVersion: 1, taskId: "a2-test", phase: "A2", baselineCommit: "c".repeat(40), approvedBy: "owner", approvedAt: "2026-12-05", writePaths: ["harness/evals/**"], approvedProtectedPaths: ["harness/evals/**"] };
 
 // Events documented for the hooks "version 1" file: GitHub Copilot CLI 1.0.121-2 settings and the GitHub hooks reference.
 const DOCUMENTED = ["sessionStart", "sessionEnd", "userPromptSubmitted", "userPromptTransformed", "preToolUse", "postToolUse", "postToolUseFailure", "agentStop", "subagentStart", "subagentStop", "errorOccurred", "preCompact", "permissionRequest", "notification", "preMcpToolCall"];

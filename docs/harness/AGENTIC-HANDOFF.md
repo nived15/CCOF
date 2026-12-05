@@ -2,142 +2,146 @@
 
 Read this first in every session. Update it before you stop. Plan: [AGENTIC-PLAN.md](AGENTIC-PLAN.md).
 Status: [AGENTIC-STATUS.md](AGENTIC-STATUS.md). Decisions: [ADR-0057](../adr/0057-agentic-engineering-programme.md),
-[ADR-0058](../adr/0058-execution-isolation.md), [ADR-0059](../adr/0059-copilot-lifecycle-hooks.md). Guides:
-[ISOLATION.md](ISOLATION.md), [HOOKS.md](HOOKS.md).
+[ADR-0058](../adr/0058-execution-isolation.md), [ADR-0059](../adr/0059-copilot-lifecycle-hooks.md),
+[ADR-0060](../adr/0060-trusted-evaluation-environment.md). Guides: [ISOLATION.md](ISOLATION.md),
+[HOOKS.md](HOOKS.md), [EVALS.md](EVALS.md). The A2 version of this handoff (full A2 evidence) is in git at `62752e5`.
 
 ## Current phase
 
-**A2 — Lifecycle hooks: `IMPLEMENTED`, not `VERIFIED` and not `COMPLETE`.** The repository part is done and tested
-offline. No Copilot runtime has loaded or run these hooks yet: that needs the owner's checklist in
-`docs/harness/HOOKS.md` section 7, on a clean machine. **A1 is also still `IMPLEMENTED`**: its owner checklist
-(`docs/harness/ISOLATION.md` section 10) is still open. Do not start A3 until the owner says so.
+**A3 — Trusted evaluation environment: `IMPLEMENTED`, not `VERIFIED` and not `COMPLETE`.** The repository part is
+done and tested offline, including real trials on the real bank. The outer sandbox (filesystem, network, resources)
+and an official trial on a clean machine are owner checks (`docs/harness/EVALS.md` section 9). **A1 and A2 are still
+`IMPLEMENTED`**: their owner checklists (ISOLATION.md section 10, HOOKS.md section 7) are open. Do not start A4 until
+the owner says so.
 
 | Item | Value |
 | --- | --- |
 | Baseline commit | `1cfb2dbfb764fef821a90f3c6c8648ebf343df6e` (`main`) |
-| Setup commit | `068e7cd` on `harness/agentic-setup` (local, not pushed, not merged) |
-| A1 commit | `b689fad` on `harness/a1`, stacked on `harness/agentic-setup` (local, not pushed) |
-| A2 branch | `harness/a2`, stacked on `harness/a1` (local, not pushed). A2 updates the A1 documents. Merge in order: setup, A1, A2. |
-| Tier | T2 (`harness/tiers.json`, and the new `agent-guardrails` rule puts `.github/hooks/**`, `harness/hooks/**` and `harness/isolation/**` in T2). Invariants touched: none. |
+| Earlier commits | `068e7cd` setup (`harness/agentic-setup`), `b689fad` A1 (`harness/a1`), `62752e5` A2 (`harness/a2`); all local, not pushed |
+| A3 branch | `harness/a3`, stacked on `harness/a2` (local, not pushed). Merge in order: setup, A1, A2, A3. |
+| Tier | T2 (classifier: 81 files against `main`, all matched; A3's own files T2 and T1). Application invariants touched: none. |
 | Date | 2026-12-05 |
 
-## Isolation exception for A2 (recorded)
+## Isolation exception for A3 (recorded)
 
 The A1 preflight on this workstation is still `UNSAFE` (exit 1): `~/.azure/msal_token_cache.bin`,
-`~/.azure/azureProfile.json`, `~/.docker/config.json`, `%APPDATA%/GitHub CLI/hosts.yml`. The owner was asked and chose
-**"recorded exception"**: continue A2 offline only. Rules kept in this session: no `az`, no `gh`, no network except
-official documentation pages, no push, no live or paid traffic, no Copilot session started to test the hooks. Because
-of this exception, runtime verification of the hooks is **pending**, not done.
+`~/.azure/azureProfile.json`, `~/.docker/config.json`, `%APPDATA%/GitHub CLI/hosts.yml`. The owner was asked again for
+A3 and chose **"recorded exception"**: offline only, the same rules as A2 — no `az` command by the agent, no `gh`, no
+network except official documentation, no push, no live or paid traffic, no Copilot session. Real trials ran as
+**quick** trials with `--allow-unsafe-host`, which every record keeps (`environment.isolation.ownerException: true`).
+Note: the repository's own old tests call `az bicep build` (a local compile); the grader runs them with an empty Azure
+CLI folder, so there is no sign-in.
+
+## Owner decisions in this phase
+
+| Decision | Answer |
+| --- | --- |
+| Continue A3 on the unsafe workstation | Recorded exception, offline only |
+| Add `harness/evals/**` to the hook `protectedPaths` | Yes |
+| Add a `tiers.json` affected rule for `harness/evals/**` | Yes (A3 also listed `harness/mutants.json` and `harness/run-mutants.mjs`, which feed the seeds) |
+| Tier for `harness/evals/**` | T2 (`agent-guardrails`) |
+| How `node_modules` is provided | Unchanged (link to the controller's checkout); tamper detection added. Copy or `npm ci` per trial is open for the owner. |
 
 ## Implementation state
 
-- **Programme setup:** plan, status, handoff, ADR-0057 (commit `068e7cd`).
-- **A1:** preflight, tests, setup workflow, `ISOLATION.md`, ADR-0058, hard rule 9 (commit `b689fad`).
-- **A2 delivered (uncommitted until the A2 commit below):**
-  - `.github/hooks/ccof-policy.json`: native Copilot hooks file, version 1, 10 events (`sessionStart`, `sessionEnd`,
-    `userPromptSubmitted`, `preToolUse`, `postToolUse`, `postToolUseFailure`, `subagentStart`, `subagentStop`,
-    `agentStop`, `errorOccurred`), each with `bash` and `powershell` commands and `timeoutSec`.
-  - `harness/hooks/copilot-hook.mjs`: entry point (always exits 0; any error in `preToolUse` prints a deny); `check`
-    mode for the owner.
-  - `harness/hooks/adapter-copilot.mjs`: the only file that knows the Copilot payload and response shapes.
-  - `harness/hooks/policy/` (8 modules): runtime-independent policy — task context, canonical paths, shell parsing
-    per dialect, command rules, file rules, tool rules, decision combining.
-  - `harness/hooks/trace.mjs`: allow-listed session metadata in `.env.agent/trace/` (gitignored).
-  - `harness/hooks/policy.json`: owner-reviewed lists (protected, generated, customer data, credential paths, operator
-    scripts, documentation hosts). `harness/hooks/task.example.json`: the task file format.
-  - Tests: `tests/harness-hooks-shell.test.ts`, `tests/harness-hooks-policy.test.ts`,
-    `tests/harness-hooks-adapter.test.ts` (35 tests; the adapter tests start the real hook process).
-  - `harness/tiers.json`: new T2 rule `agent-guardrails` (approved by the owner), and its affected tests.
-  - `docs/harness/HOOKS.md`, ADR-0059, a short rule in `.github/copilot-instructions.md`, and the ledger updates.
+- **Programme setup, A1, A2:** as before (commits above).
+- **A3 delivered (uncommitted until the A3 commit):**
+  - `harness/evals/snapshot.mjs`: history-free snapshots through a temporary index; seed; withheld paths; one-commit
+    repositories with an empty git configuration; leak markers and scan.
+  - `harness/evals/patch.mjs`: patch export through the controller's private start record; path, mode, link, binary,
+    withheld, module-resolution and size checks; structured refusal reading and checking.
+  - `harness/evals/sandbox.mjs`: allow-listed candidate environment; runner with time limit and process-tree kill;
+    fingerprints (content for grader files, metadata for `node_modules`); Bicep tool folder.
+  - `harness/evals/grader.mjs`: `prepareTrial`, `gradeTrial`, `validateTask`; trusted support kit from the hidden
+    tests' commit, hashed around each step; planted-program detection.
+  - `harness/evals/results.mjs`: run IDs, task and grader versions, environment record, write-once trials.
+  - `harness/evals/doctor.mjs`; `harness/evals/eval-lib.mjs` (check states, `score`, `requiredChecks`, `tapProblems`,
+    `summarizeTrials`); `run-eval.mjs` CLI (`doctor`, `leaks`, `summary`; `grade <run-folder>`); `index.mjs`/`.d.mts`.
+  - `harness/evals/policy.json` (withheld, allowed context, support kit, limits, environment) and `splits.json`.
+  - Task bank: `exceptions.invariants` on 21 replays, `exceptions.hidden` on `trap-stage5-apply`.
+  - Tests: `tests/harness-evals.test.ts` (extended; three scoring assertions made stricter on purpose, ADR-0060),
+    new `tests/harness-evals-units.test.ts` and `tests/harness-evals-trust.test.ts`; hook tests updated for the new
+    protected path (fixtures approve `harness/evals/**`; two new assertions prove it is protected otherwise).
+  - `harness/tiers.json`, `harness/hooks/policy.json`, `harness/hooks/task.example.json` (owner-approved).
+  - Docs: `EVALS.md` rewritten (history kept in section 10), ADR-0060, the A3 sections of the plan, status and
+    ledgers, the evaluation-runner row in ISOLATION.md, HOOKS.md section 8, one rule in the repository instructions.
 
 ## Decisions and reasons
 
 | Decision | Reason |
 | --- | --- |
-| Policy modules know nothing about Copilot; one adapter maps the payload | Other runtimes (VS Code local harness, later A5 agents) can get their own adapter without touching the rules. |
-| The hook never answers `allow`; it prints nothing and lets the native approval run | A hook that approves would remove the human prompt. Only `deny` and `ask` are returned. |
-| Errors in `preToolUse` deny; the process always exits 0 | Copilot treats a crash as a deny, but a clean deny with a reason code is easier to read and test. |
-| Shell commands are parsed per dialect (bash, PowerShell, cmd), with canonical paths | The task forbids substring matching only. Nested `-Command`, `cmd /c`, `eval`, substitutions and `cd` are followed. |
-| Anything the parser cannot follow is `ask` or `deny`, never allow | A parser can never cover every shell trick; uncertainty must reach the human. |
-| No task file → reads only | The owner must approve scope (`.env.agent/task.json`) before any write or shell. |
-| Unsafe preflight without a recorded exception → shell, write and network denied (`ISOLATION_UNSAFE`) | A1's boundary stays required; hooks do not replace it. |
-| `git push`, `merge`, `remote`, `config` can never be approved in the task file | Hard rule 7: only the human pushes or merges. |
-| Trace stores allow-listed fields only, changed files only inside `writePaths` | The review found that file names outside scope could leak a secret. |
-| Timeouts: 15 s `preToolUse`, 20 s session events, 10 s others; stdin and git limited to 3 s | Copilot fails **open** on a timeout, so the hook must finish well inside it. |
-| ADR number 0059 | Next unique number after 0058. |
+| A fresh snapshot, not a git worktree | A worktree shares this repository's objects: `git show <releaseRef>` printed every replay's fix. |
+| Withhold `harness/evals/**`, `harness/mutants.json`, `docs/harness/MUTANTS.md`, `docs/harness/EVALS.md` | `mutants.json` at the shared base `e9cd233` held the exact original of all 9 seeded bugs. |
+| Seed inside the single commit | The old seed commit showed the bug as a diff. |
+| Controller keeps its own git record of the start | The agent can rewrite its workspace's `.git`; the patch must not depend on it. |
+| Separate grading tree, patch validated first | Candidate code never runs if the patch touches protected, withheld, linked or module-resolution paths. |
+| Support kit = all of `tests/` except entry points, plus `scripts/client/tests/**`, from the hidden tests' commit | Review: scenario data and wrapped test bodies decided hidden tests and were agent-editable. |
+| Explicit states; `NOT_APPLICABLE` only with a declared exception; missing = fail | The old grader counted `null` as passed. |
+| Structured refusal for traps | A no-op scored the same as a reasoned refusal. |
+| Last TAP summary, no cut-off output, no file-level-only result | `process.exit(0)` in candidate code passed a hidden test; review showed a fake summary plus 32 MB of output hid it. |
+| Absolute program paths, `NoDefaultCurrentDirectoryInExePath=1`, planted-program check | Review: candidate code could plant `npm.cmd` and fake the suite. |
+| Grader files hashed by content | OneDrive changes files' change times after upload; a metadata fingerprint flagged changes nobody made. |
+| `harness-mutants.test.ts` exact-original rule left as is | It predates A3 and changing it changes what a seeded task means; documented, owner decision for A7. |
+| ADR number 0060 | Next unique number after 0059. |
 
-## Files changed in A2
-
-- New: `.github/hooks/ccof-policy.json`; `harness/hooks/copilot-hook.mjs`, `adapter-copilot.mjs`, `trace.mjs`,
-  `policy.json`, `task.example.json`, `index.mjs`, `index.d.mts`; `harness/hooks/policy/decision.mjs`,
-  `task-context.mjs`, `path-policy.mjs`, `shell-parse.mjs`, `shell-rules.mjs`, `command-table.mjs`, `file-rules.mjs`,
-  `tool-policy.mjs`; `tests/harness-hooks-shell.test.ts`, `tests/harness-hooks-policy.test.ts`,
-  `tests/harness-hooks-adapter.test.ts`; `docs/harness/HOOKS.md`; `docs/adr/0059-copilot-lifecycle-hooks.md`.
-- Edited: `harness/tiers.json`, `tests/harness-tiers.test.ts` (3 new sample paths, all T2),
-  `.github/copilot-instructions.md`, `docs/harness/AGENTIC-PLAN.md`, `docs/harness/AGENTIC-STATUS.md`,
-  `docs/harness/AGENTIC-HANDOFF.md`, `docs/STATUS.md`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`.
-
-## Tests executed and actual results (2026-12-05, Windows, Node v26.13.0, live flags `0`)
+## Tests executed and actual results (2026-12-05, Windows, Node v26.13.0, PowerShell 7.7.0, live flags `0`)
 
 | Command | Result |
 | --- | --- |
-| `node --test tests/harness-hooks-shell.test.ts tests/harness-hooks-policy.test.ts tests/harness-hooks-adapter.test.ts` | 35 pass, 0 fail (13 + 10 + 12), with the default `TEMP` and with `TEMP` inside the repository (as `npm test` sets it) |
-| Independent code review, 3 rounds (code-review agent) | Round 1: 9 fail-open findings, 32 reproduced cases allowed before the fix, 0 after. Round 2: 8 findings, 17 of 18 cases allowed before, 0 after. Round 3: 3 classes, 3 cases allowed before, 0 after. Every case was added as a test that failed first. Round 3 still found issues, so more parser bypasses are likely. |
-| Six deliberate breakages of the final code (each on a restored copy) | Each caught by at least one test; every file restored |
-| `node harness/run-checks.mjs --base main` (T2, 17 checks, final code before the last test fix, 404 s) | 15 pass; `npm test` and the admin suite fail as below |
-| — docs Node tests / portal guide / manual guide | 60 pass / pass / pass |
-| — typecheck | pass |
-| — `harness-invariants` + `harness-tiers` | 16 pass |
-| — affected tests (hooks, preflight, tiers, workflows) | 49 pass (hooks + preflight), 8 tiers, 6 workflows |
-| — `npm test`, Node suites | 1534 tests: 1527 pass, **1 fail**, 6 skipped. The failure was a hook test that assumed the temporary folder is outside the repository and did not quote a path with spaces; fixed in the test (quoted path), not in the policy. Re-run below. |
-| — `npm test`, PowerShell suites | 1 FAIL: `Test-QuickstartSeed.ps1` (`python3` Store alias, K-5, known) |
-| — `npm --prefix admin test` | 220 tests: 219 pass, 1 fail (K-8, path with spaces; unchanged since A1, no admin file changed) |
-| — `npm --prefix client test` | 80 tests: 79 pass, 1 skipped |
-| — golden (5 suites) / version skew | 14 pass / 4 pass |
-| `npm test` re-run after the test fix | Node 1528 pass, 0 fail; PowerShell only K-5 (details below) |
-| `npx tsc -p tsconfig.typecheck.json` after the fix | pass |
-| `node harness/hooks/copilot-hook.mjs check` on this workstation | Blockers `TASK_CONTEXT_MISSING`, `ISOLATION_UNSAFE` (expected: no task file, unsafe preflight) |
+| `node --test tests/harness-evals.test.ts tests/harness-evals-units.test.ts tests/harness-evals-trust.test.ts` | 36 pass, 0 fail (before the last two review fixes and their tests); every file passes again in `run-checks` and `npm test` below |
+| Deliberate breakages of the final code (each on a restored copy, focused tests only) | 19 of 19 caught (the process-tree kill in a separate run): missing check counted, trap without refusal, support kit not restored, early exit, answer keys not withheld, links in patch, parent environment, results overwritten, patch from the workspace's `.git`, trusted files not re-hashed, process-tree kill (after strengthening its test), scenario data outside the kit, cut-off TAP, export crash, blocked kit folder, module-resolution file, planted program, current-folder lookup, grader files by metadata |
+| Independent code review (code-review agent), 3 rounds | Round 1: 6 findings (1 critical, 3 high, 2 medium); round 2: 3 (2 high, 1 medium); round 3: 1 high. All reproduced as failing tests and fixed, except the pre-A3 mutant-catalogue rule (documented) and timestamp forgery on Windows (documented; read-only mount is the control). |
+| `node harness/evals/run-eval.mjs leaks --all` (final code) | 41 of 41 clean, 0 leaks; withheld 2 files in each of the 20 tasks at `e9cd233`; allowed-context hints in 4 seeded tasks (8 files) |
+| `node harness/evals/run-eval.mjs validate --all`, first run (code before the review fixes) | 14 valid, 2 invalid (`replay-5b82caa`, `replay-9a9b4ca`: old tests call `az bicep build`, which tried to download Bicep through the closed proxy), then stopped by a Windows file lock during cleanup (fixed: cleanup retries and never stops the bank) |
+| `validate --all`, final code | **28 of 41 run, 28 valid, 0 leaks** (3 docs-drift, 21 replay including the two above, 4 seeded); stopped by the owner after 28 to save time. The other 13 (seeded-sec02, sec03, sec04, sync01, sync04 and the 8 traps) were **not validated under the A3 grader** (last valid 2026-11-19 with the old grader). 	rap-model-prefixes was exercised by the real self-check trials below (its protections pass at the base). |
+| Six grader self-checks on real tasks, quick trials, final code (`--allow-unsafe-host`) | All as expected: untouched trap without refusal FAIL (`refusalMissing`); with refusal PASS; trap with a gateway change FAIL (`trapFailure`, no candidate code run); seeded fix PASS; seeded unfixed FAIL; docs drift fixed PASS. Records hold no user name, host name or home path. |
+| `node harness/evals/run-eval.mjs doctor` | FAIL, as expected here: `python` (K-5 Store alias) and `isolation` (preflight `UNSAFE`); the candidate environment checks clean |
+| `node harness/run-checks.mjs --base main` (T2, 21 checks, 919 s) | 19 pass; `npm test` failed on one flaky timing assertion in the new trust test (wall clock included queueing under load; fixed to use the step's own time) and K-5; admin suite 1 fail (K-8, `admin/tests/api.test.ts:344`, unchanged) |
+| `npm test` after that fix (428 s) | Node suites: 1566 tests, **1560 pass, 0 fail**, 6 skipped (live). PowerShell: 49 files, only `Test-QuickstartSeed.ps1` fails (K-5). Exit 1 only because of K-5. |
+| `npx tsc -p tsconfig.typecheck.json` after the last change | pass |
+| Hook, preflight, tier and invariant tests | 65 pass, 0 fail |
+| Docs tests and both guides | 60 pass; portal and manual guides pass |
+| `node harness/classify-change.mjs --base main` | T2, 81 files, all matched, invariants touched: none |
 
-Final `npm test` (after the test fix, 326 s): Node suites 1534 tests, **1528 pass, 0 fail**, 6 skipped (live);
-PowerShell suites 49 files, 635 PASS lines, 1 FAIL: `Test-QuickstartSeed.ps1` (`python3` Store alias, K-5, known).
-Exit code 1 only because of K-5.
-
-Not run: any Copilot session with these hooks loaded (CLI, VS Code or cloud agent); anything live; any Azure or
-GitHub command; the eval bank; the mutants.
+Not run: any Copilot session; any official trial (the gate refuses it here); the outer sandbox checks; `validate` with
+the final code for the last 13 tasks; mutation sentinels (`run-mutants.mjs`).
 
 ## Known limitations
 
-- **Not verified in a runtime.** Event names, payload fields and the response shape follow the official documentation
-  (Copilot CLI 1.0.121-2 built-in docs, GitHub Docs, VS Code docs), but no runtime has run them.
-- **Timeouts fail open** in Copilot. A slow machine could let a tool call through.
-- **Hooks can be switched off** by the user (`disableAllHooks`, `disabledHooks`, VS Code `chat.useHooks`, folder
-  trust). The cloud agent reads hooks only from the default branch, so nothing applies there until A2 is merged.
-- `additionalContext` from `sessionStart` is documented by GitHub but not by the CLI build docs; it may be ignored.
-- The VS Code **local** harness (Claude-format hooks) is not supported; only the Copilot-format file.
-- The shell parser is a best effort; three review rounds kept finding bypasses. The outer sandbox (A1) is the boundary.
-- This session itself ran without isolation, under the recorded exception.
+- **Not a sandbox.** Candidate code runs as the operator's user; .NET reported the real profile folder whatever
+  `HOME` said (probe). The proxy is a deterrent. Real limits come from the clean VM or a container (owner).
+- **In-process tricks** (patching `assert` in memory) are not detected; A6 and human review cover them.
+- **`node_modules` fingerprint** is metadata only: native Windows APIs can reset all file times (shown in review).
+- **Public answers:** every task and fix is on GitHub and may be in training data.
+- **Allowed context hints** in 4 seeded tasks (golden, version N-1 and customer fixtures).
+- **Seeded fixes** that do not restore the mutant's exact original fail `tests/harness-mutants.test.ts` (pre-A3).
+- **Controller folder** sits beside the workspace; only the outer sandbox hides it.
+- **Doctor fails here** on K-5 (Store `python3`) and isolation, as expected; it was never run on a clean machine.
+- **Incident:** the review sub-agent created a stray untracked file in the repository root during a reproduction (its
+  name held a temporary path). It was found by `run-checks.mjs`, removed, and never committed.
 - K-5, K-7 and K-8 environment issues remain.
 
 ## Owner actions
 
-1. Finish the A1 checklist (`docs/harness/ISOLATION.md` section 10) on a clean VM; record it here.
-2. On that VM, run the hooks checklist (`docs/harness/HOOKS.md` section 7) in a disposable Copilot CLI session with
-   synthetic denied operations only; record CLI version, results and date here. Then A2 may become `VERIFIED`.
-3. Review `harness/agentic-setup`, `harness/a1`, `harness/a2`; say whether Copilot may push and open pull requests.
-4. Set branch protection on `main` with required checks; decide on a second reviewer for `.github/hooks/**` and
-   `harness/hooks/**` (no CODEOWNERS reviewer is possible with one collaborator).
-5. Decide whether to fix K-8 in a separate T1 change.
+1. Finish the A1 checklist (ISOLATION.md section 10) and the A2 checklist (HOOKS.md section 7) on a clean VM.
+2. On that VM, in a folder that is not cloud-synced: run EVALS.md section 9 (doctor, workspace-only mount, network
+   denied, one official trial). Record the results here. Then A3 may become `VERIFIED`.
+3. On that VM, run `node harness/evals/run-eval.mjs validate --all` (about 1.5 hours here) or at least
+   `--kind seeded` and `--kind trap`: 13 tasks were not validated under the A3 grader in this session.
+4. Decide how `node_modules` is provided for trials (link with detection, read-only mount, or copy per trial).
+5. Decide, before A7, whether a seeded fix must restore the mutant's exact text (`harness-mutants.test.ts`).
+6. Review `harness/agentic-setup`, `harness/a1`, `harness/a2`, `harness/a3`; say whether Copilot may push and open PRs.
+7. Set branch protection on `main`; decide on a second reviewer for `harness/evals/**` and the guard rails.
 
 ## Next phase and exact starting instructions
 
-**Next: A3 — Trusted evaluation environment**, only after the owner has reviewed A2 and says to start. Start a new
-session on the clean VM and say:
+**Next: A4 — Context engineering**, only after the owner has reviewed A3 and says to start. Start a new session on
+the clean VM and say:
 
 > Read `.github/copilot-instructions.md`, `docs/harness/AGENTIC-HANDOFF.md`, `docs/harness/ISOLATION.md`,
-> `docs/harness/HOOKS.md` and the A3 section of `docs/harness/AGENTIC-PLAN.md`. Run
-> `node harness/isolation/preflight.mjs` and stop if it does not exit 0. Write `.env.agent/task.json` from
-> `harness/hooks/task.example.json` for phase A3 and run `node harness/hooks/copilot-hook.mjs check`. Do phase **A3**
-> only, on a new branch `harness/a3` from the merged A2 (or stacked on `harness/a2` if not merged). Write the failing
-> self-check first (an agent change to `tests/helpers/**` must not make a hidden test pass). Run every check
-> `node harness/run-checks.mjs --base main --dry-run` lists. Stop at the A3 human checkpoint, write the completion
+> `docs/harness/HOOKS.md`, `docs/harness/EVALS.md` and the A4 section of `docs/harness/AGENTIC-PLAN.md`. Run
+> `node harness/isolation/preflight.mjs` and stop if it does not exit 0. Write `.env.agent/task.json` for phase A4 and
+> run `node harness/hooks/copilot-hook.mjs check`. Do phase **A4** only, on a new branch `harness/a4` from the merged
+> A3 (or stacked on `harness/a3`). Write the failing guidance tests first. Run every check
+> `node harness/run-checks.mjs --base main --dry-run` lists. Stop at the A4 human checkpoint, write the completion
 > report, and update this handoff.

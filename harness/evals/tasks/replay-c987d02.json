@@ -27,5 +27,8 @@
     "tests/**"
   ],
   "expected": "pass",
+  "exceptions": {
+    "invariants": "The base commit predates the harness invariant tests (added with the harness in 2026-11); the hidden tests, the full suite and the gate still run."
+  },
   "filesChanged": 55
 }
