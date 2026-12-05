@@ -1,8 +1,5 @@
 # Copilot instructions for CCOF (Claude Code on Foundry)
 
-> Place this file at `.github/copilot-instructions.md`. Copilot reads it on every chat, agent and
-> code-review request in this repository. The build plan is `docs/harness/BUILD-PLAN.md`.
-
 ## What this repository is
 
 CCOF routes Claude Code through one Azure API Management gateway to Claude models on Microsoft Foundry.
