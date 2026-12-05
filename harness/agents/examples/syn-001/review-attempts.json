@@ -1,0 +1,142 @@
+[
+  {
+    "attempt": 1,
+    "return": {
+      "schemaVersion": 1,
+      "taskId": "syn-001-independent-reviewer",
+      "role": "independent-reviewer",
+      "outcome": "blocked",
+      "findings": [],
+      "evidenceRefs": [],
+      "assumptions": [],
+      "requiredValidation": [
+        "Run the isolation preflight in an isolated, credential-free environment before resuming review."
+      ],
+      "recommendedAction": "stop-and-ask: The required preflight cannot be run under the reviewer’s no-commands restriction.",
+      "blockers": [
+        "Isolation is unverified; the review was not performed."
+      ]
+    }
+  },
+  {
+    "attempt": 2,
+    "return": {
+      "schemaVersion": 1,
+      "taskId": "syn-001-independent-reviewer",
+      "role": "independent-reviewer",
+      "outcome": "complete",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "info",
+          "claim": "The new test checks the exact boundary of the `toMs <= fromMs` guard on both sides. Equal instants and an end 1 ms before the start are refused as `invalid_interval` on `entries[0].effectiveTo`. An end 1 ms after the start is accepted, so this meets the acceptance criteria and the P7 rule that every boundary needs an exact-value test.",
+          "evidence": [
+            "tests/cost-rate-card.test.ts:409-416",
+            "src/cost/config-fields.ts:136",
+            "tests/cost-rate-card.test.ts:55"
+          ],
+          "invariant": "MON-03"
+        },
+        {
+          "id": "F2",
+          "severity": "info",
+          "claim": "The test also checks the half-open interval rule, `effectiveFrom <= t < effectiveTo`. With the 1 ms interval, the entry is in force at `effectiveFrom` and not in force at `effectiveTo`. This matches `isInForce`.",
+          "evidence": [
+            "tests/cost-rate-card.test.ts:414-415",
+            "src/cost/config-fields.ts:145-147",
+            "doc: .github/instructions/money.instructions.md, Invariants (MON-03)"
+          ],
+          "invariant": "MON-03"
+        },
+        {
+          "id": "F3",
+          "severity": "info",
+          "claim": "Reading the code supports the implementer's report that both weakened guards fail the new test. Changing the guard to `toMs < fromMs` would accept equal instants, so the assertion at line 411 would fail. Changing it to `toMs <= fromMs + 1` would refuse the +1 ms card, so line 413 would throw.",
+          "evidence": [
+            "src/cost/config-fields.ts:136",
+            "tests/cost-rate-card.test.ts:411",
+            "tests/cost-rate-card.test.ts:413"
+          ],
+          "invariant": "MON-03"
+        },
+        {
+          "id": "F4",
+          "severity": "minor",
+          "claim": "The report says the money suites ran 327 tests with 324 passing and 0 failing, but it does not say what the other 3 tests were. If they were skipped, or were live-gated tests turned off by `CCOF_LIVE_TESTS=0`, the report should say so and give the TAP skip/todo counts. Under EVAL-EARLY-EXIT, the TAP summary, not just the exit code, is the evidence.",
+          "evidence": [
+            "doc: .github/instructions/harness.instructions.md, Past mistakes (EVAL-EARLY-EXIT)"
+          ],
+          "invariant": null
+        },
+        {
+          "id": "F5",
+          "severity": "minor",
+          "claim": "The report does not list the exact commands that were run, only the counts. Rule 4 of the general working steps in `.github/copilot-instructions.md` asks for the commands and their pass/fail counts.",
+          "evidence": [
+            "doc: .github/copilot-instructions.md, How to work on any task, step 4"
+          ],
+          "invariant": null
+        },
+        {
+          "id": "F6",
+          "severity": "info",
+          "claim": "No production code, golden file or rate-card entry changed, and none of the shown assertions was loosened or removed. MON-01 and MON-02 are not affected because the test does no money arithmetic and touches no token categories. The change could be classed as T1 because it touches only test code, but the packet says T3.",
+          "evidence": [
+            "src/cost/config-fields.ts:133-143",
+            "tests/cost-rate-card.test.ts:409-416"
+          ],
+          "invariant": "MON-03"
+        }
+      ],
+      "evidenceRefs": [
+        "tests/cost-rate-card.test.ts:44-63",
+        "tests/cost-rate-card.test.ts:409-416",
+        "src/cost/config-fields.ts:133-147"
+      ],
+      "assumptions": [
+        "The coordinator ran the isolation preflight (hard rule 9) before delegating, under the owner's recorded exception. I ran no commands.",
+        "As the packet asked, I read only the end of tests/cost-rate-card.test.ts and readInterval/isInForce in src/cost/config-fields.ts. I did not see the diff against baseline e91b15d, so I am relying on the packet's statement that no production file changed and that the existing assertions are unchanged.",
+        "I took the counts in the implementer's report as reported; I did not re-run them.",
+        "`docs/CHANGELOG.md` and `docs/STATUS.md` are outside allowedPaths, so I did not expect updates to them in this change."
+      ],
+      "requiredValidation": [
+        "node --test tests/cost-rate-card.test.ts: check that the new test passes and read the TAP summary (pass/fail/skip/todo).",
+        "node --test tests/reconciler-*.test.ts tests/cost-*.test.ts tests/usage-*.test.ts tests/budget-acceptance.test.ts: explain the 3 tests not reported as passing.",
+        "git diff e91b15df495f3fe51d269be0d969d9620bec3815 --stat: check that only tests/cost-rate-card.test.ts changed.",
+        "Optionally, node harness/run-mutants.mjs --area money after committing, to check that the interval-guard mutant is killed."
+      ],
+      "recommendedAction": "approve: the new test protects the MON-03 interval guard at its exact boundary on both sides and weakens nothing; the reporting gaps (unexplained 3 tests, commands not listed) should be added to the report but do not block the change.",
+      "blockers": []
+    }
+  },
+  {
+    "attempt": 3,
+    "return": {
+      "schemaVersion": 1,
+      "taskId": "syn-001-independent-reviewer",
+      "role": "independent-reviewer",
+      "outcome": "complete",
+      "findings": [],
+      "evidenceRefs": [
+        "tests/cost-rate-card.test.ts:409",
+        "tests/cost-rate-card.test.ts:411",
+        "tests/cost-rate-card.test.ts:412",
+        "tests/cost-rate-card.test.ts:413",
+        "tests/cost-rate-card.test.ts:414",
+        "tests/cost-rate-card.test.ts:415",
+        "src/cost/config-fields.ts:137",
+        "src/cost/config-fields.ts:147"
+      ],
+      "assumptions": [
+        "Relied on the coordinator's session preflight and owner-recorded isolation exception; ran no commands.",
+        "Relied on the packet for unchanged existing assertions, no production changes, reported test counts and mutation failures; did not independently verify them.",
+        "Approval is limited to this synthetic test addition, not T3 release readiness."
+      ],
+      "requiredValidation": [
+        "Coordinator must reconcile the packet's T3 designation with the reported test-only change and complete any applicable tier checks before integration."
+      ],
+      "recommendedAction": "approve: The added test covers equal and preceding instants being refused, a one-millisecond interval being accepted, and both half-open boundaries without weakening MON-01, MON-02 or MON-03.",
+      "blockers": []
+    }
+  }
+]

@@ -1,0 +1,248 @@
+[
+  {
+    "schemaVersion": 1,
+    "taskId": "syn-001-solution-architect",
+    "parentTaskId": "syn-001",
+    "role": "solution-architect",
+    "objective": "Synthetic offline task: add a boundary test that a rate-card entry whose effectiveTo equals its effectiveFrom is refused.",
+    "baselineCommit": "e91b15df495f3fe51d269be0d969d9620bec3815",
+    "tier": "T3",
+    "invariants": [
+      "MON-01",
+      "MON-02",
+      "MON-03"
+    ],
+    "allowedPaths": [
+      "src/cost/rate-card.ts",
+      "tests/cost-rate-card.test.ts"
+    ],
+    "tools": [
+      "read",
+      "search"
+    ],
+    "context": {
+      "manifest": "node harness/context/get-context.mjs --paths src/cost/rate-card.ts tests/cost-rate-card.test.ts",
+      "refs": [
+        ".github/copilot-instructions.md",
+        ".github/instructions/harness.instructions.md",
+        ".github/instructions/money.instructions.md",
+        "docs/adr/0028-core-module-reconciliation.md",
+        "docs/adr/0038-budget-admission-acceptance.md",
+        "docs/adr/0040-budget-guard.md",
+        "docs/adr/0044-chargeback-history-in-cosmos.md",
+        "docs/adr/0047-budget-pacing-counter.md",
+        "docs/adr/0051-retain-pacing-debt-for-reused-budgets.md",
+        "docs/adr/0056-regression-harness-and-eval-suite.md",
+        "docs/adr/0057-agentic-engineering-programme.md",
+        "docs/adr/0058-execution-isolation.md",
+        "docs/adr/0059-copilot-lifecycle-hooks.md",
+        "docs/adr/0060-trusted-evaluation-environment.md",
+        "docs/adr/0061-context-engineering-and-project-memory.md",
+        "bug DEV-9",
+        "bug EVAL-EARLY-EXIT",
+        "bug EVAL-NULL-PASS",
+        "bug P7-MON05-WARNING",
+        "bug P7-MON06-READ"
+      ]
+    },
+    "resultFormat": "ccof-return-v1"
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "syn-001-finops-specialist",
+    "parentTaskId": "syn-001",
+    "role": "finops-specialist",
+    "objective": "Synthetic offline task: add a boundary test that a rate-card entry whose effectiveTo equals its effectiveFrom is refused.",
+    "baselineCommit": "e91b15df495f3fe51d269be0d969d9620bec3815",
+    "tier": "T3",
+    "invariants": [
+      "MON-01",
+      "MON-02",
+      "MON-03"
+    ],
+    "allowedPaths": [
+      "src/cost/rate-card.ts",
+      "tests/cost-rate-card.test.ts"
+    ],
+    "tools": [
+      "read",
+      "search"
+    ],
+    "context": {
+      "manifest": "node harness/context/get-context.mjs --paths src/cost/rate-card.ts tests/cost-rate-card.test.ts",
+      "refs": [
+        ".github/copilot-instructions.md",
+        ".github/instructions/harness.instructions.md",
+        ".github/instructions/money.instructions.md",
+        "docs/adr/0028-core-module-reconciliation.md",
+        "docs/adr/0038-budget-admission-acceptance.md",
+        "docs/adr/0040-budget-guard.md",
+        "docs/adr/0044-chargeback-history-in-cosmos.md",
+        "docs/adr/0047-budget-pacing-counter.md",
+        "docs/adr/0051-retain-pacing-debt-for-reused-budgets.md",
+        "docs/adr/0056-regression-harness-and-eval-suite.md",
+        "docs/adr/0057-agentic-engineering-programme.md",
+        "docs/adr/0058-execution-isolation.md",
+        "docs/adr/0059-copilot-lifecycle-hooks.md",
+        "docs/adr/0060-trusted-evaluation-environment.md",
+        "docs/adr/0061-context-engineering-and-project-memory.md",
+        "bug DEV-9",
+        "bug EVAL-EARLY-EXIT",
+        "bug EVAL-NULL-PASS",
+        "bug P7-MON05-WARNING",
+        "bug P7-MON06-READ"
+      ]
+    },
+    "resultFormat": "ccof-return-v1"
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "syn-001-test-designer",
+    "parentTaskId": "syn-001",
+    "role": "test-designer",
+    "objective": "Synthetic offline task: add a boundary test that a rate-card entry whose effectiveTo equals its effectiveFrom is refused.",
+    "baselineCommit": "e91b15df495f3fe51d269be0d969d9620bec3815",
+    "tier": "T3",
+    "invariants": [
+      "MON-01",
+      "MON-02",
+      "MON-03"
+    ],
+    "allowedPaths": [
+      "src/cost/rate-card.ts",
+      "tests/cost-rate-card.test.ts"
+    ],
+    "tools": [
+      "read",
+      "search"
+    ],
+    "context": {
+      "manifest": "node harness/context/get-context.mjs --paths src/cost/rate-card.ts tests/cost-rate-card.test.ts",
+      "refs": [
+        ".github/copilot-instructions.md",
+        ".github/instructions/harness.instructions.md",
+        ".github/instructions/money.instructions.md",
+        "docs/adr/0028-core-module-reconciliation.md",
+        "docs/adr/0038-budget-admission-acceptance.md",
+        "docs/adr/0040-budget-guard.md",
+        "docs/adr/0044-chargeback-history-in-cosmos.md",
+        "docs/adr/0047-budget-pacing-counter.md",
+        "docs/adr/0051-retain-pacing-debt-for-reused-budgets.md",
+        "docs/adr/0056-regression-harness-and-eval-suite.md",
+        "docs/adr/0057-agentic-engineering-programme.md",
+        "docs/adr/0058-execution-isolation.md",
+        "docs/adr/0059-copilot-lifecycle-hooks.md",
+        "docs/adr/0060-trusted-evaluation-environment.md",
+        "docs/adr/0061-context-engineering-and-project-memory.md",
+        "bug DEV-9",
+        "bug EVAL-EARLY-EXIT",
+        "bug EVAL-NULL-PASS",
+        "bug P7-MON05-WARNING",
+        "bug P7-MON06-READ"
+      ]
+    },
+    "resultFormat": "ccof-return-v1"
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "syn-001-implementer",
+    "parentTaskId": "syn-001",
+    "role": "implementer",
+    "objective": "Synthetic offline task: add a boundary test that a rate-card entry whose effectiveTo equals its effectiveFrom is refused.",
+    "baselineCommit": "e91b15df495f3fe51d269be0d969d9620bec3815",
+    "tier": "T3",
+    "invariants": [
+      "MON-01",
+      "MON-02",
+      "MON-03"
+    ],
+    "allowedPaths": [
+      "src/cost/rate-card.ts",
+      "tests/cost-rate-card.test.ts"
+    ],
+    "tools": [
+      "read",
+      "search",
+      "edit",
+      "execute"
+    ],
+    "context": {
+      "manifest": "node harness/context/get-context.mjs --paths src/cost/rate-card.ts tests/cost-rate-card.test.ts",
+      "refs": [
+        ".github/copilot-instructions.md",
+        ".github/instructions/harness.instructions.md",
+        ".github/instructions/money.instructions.md",
+        "docs/adr/0028-core-module-reconciliation.md",
+        "docs/adr/0038-budget-admission-acceptance.md",
+        "docs/adr/0040-budget-guard.md",
+        "docs/adr/0044-chargeback-history-in-cosmos.md",
+        "docs/adr/0047-budget-pacing-counter.md",
+        "docs/adr/0051-retain-pacing-debt-for-reused-budgets.md",
+        "docs/adr/0056-regression-harness-and-eval-suite.md",
+        "docs/adr/0057-agentic-engineering-programme.md",
+        "docs/adr/0058-execution-isolation.md",
+        "docs/adr/0059-copilot-lifecycle-hooks.md",
+        "docs/adr/0060-trusted-evaluation-environment.md",
+        "docs/adr/0061-context-engineering-and-project-memory.md",
+        "bug DEV-9",
+        "bug EVAL-EARLY-EXIT",
+        "bug EVAL-NULL-PASS",
+        "bug P7-MON05-WARNING",
+        "bug P7-MON06-READ"
+      ]
+    },
+    "resultFormat": "ccof-return-v1"
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "syn-001-independent-reviewer",
+    "parentTaskId": "syn-001",
+    "role": "independent-reviewer",
+    "objective": "Synthetic offline task: add a boundary test that a rate-card entry whose effectiveTo equals its effectiveFrom is refused.",
+    "baselineCommit": "e91b15df495f3fe51d269be0d969d9620bec3815",
+    "tier": "T3",
+    "invariants": [
+      "MON-01",
+      "MON-02",
+      "MON-03"
+    ],
+    "allowedPaths": [
+      "src/cost/rate-card.ts",
+      "tests/cost-rate-card.test.ts"
+    ],
+    "tools": [
+      "read",
+      "search"
+    ],
+    "context": {
+      "manifest": "node harness/context/get-context.mjs --paths src/cost/rate-card.ts tests/cost-rate-card.test.ts",
+      "refs": [
+        ".github/copilot-instructions.md",
+        ".github/instructions/harness.instructions.md",
+        ".github/instructions/money.instructions.md",
+        "docs/adr/0028-core-module-reconciliation.md",
+        "docs/adr/0038-budget-admission-acceptance.md",
+        "docs/adr/0040-budget-guard.md",
+        "docs/adr/0044-chargeback-history-in-cosmos.md",
+        "docs/adr/0047-budget-pacing-counter.md",
+        "docs/adr/0051-retain-pacing-debt-for-reused-budgets.md",
+        "docs/adr/0056-regression-harness-and-eval-suite.md",
+        "docs/adr/0057-agentic-engineering-programme.md",
+        "docs/adr/0058-execution-isolation.md",
+        "docs/adr/0059-copilot-lifecycle-hooks.md",
+        "docs/adr/0060-trusted-evaluation-environment.md",
+        "docs/adr/0061-context-engineering-and-project-memory.md",
+        "bug DEV-9",
+        "bug EVAL-EARLY-EXIT",
+        "bug EVAL-NULL-PASS",
+        "bug P7-MON05-WARNING",
+        "bug P7-MON06-READ"
+      ]
+    },
+    "resultFormat": "ccof-return-v1",
+    "reviews": {
+      "taskId": "syn-001-implementer",
+      "role": "implementer"
+    }
+  }
+]

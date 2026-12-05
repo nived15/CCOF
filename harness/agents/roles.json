@@ -1,0 +1,64 @@
+{
+  "_readme": "CCOF agent roles (agentic A5, ADR-0062, docs/harness/ORCHESTRATION.md). The single source for which custom agent profiles exist in .github/agents/, the exact tool aliases each may have, who may start it, and the runtime differences checked against official documentation on 2026-12-05. tests/harness-agents.test.ts keeps each profile equal to its entry here. Tool restrictions in a profile are enforced by the Copilot runtime, not by this file; A1 isolation and A2 hooks stay the independent layers.",
+  "version": 1,
+  "toolAliases": {
+    "execute": ["execute", "shell", "bash", "powershell"],
+    "read": ["read", "notebookread"],
+    "edit": ["edit", "multiedit", "write", "notebookedit"],
+    "search": ["search", "grep", "glob"],
+    "agent": ["agent", "custom-agent", "task"],
+    "web": ["web", "websearch", "webfetch"],
+    "todo": ["todo", "todowrite"]
+  },
+  "portableFields": ["name", "description", "tools", "disable-model-invocation", "user-invocable"],
+  "skillFields": ["name", "description"],
+  "maxBodyChars": 30000,
+  "limits": { "maxAttempts": 3, "maxSameFailure": 2, "maxParallelReadOnly": 4, "maxFindings": 20, "maxText": 600, "maxListItems": 30 },
+  "roles": [
+    { "id": "coordinator", "file": ".github/agents/ccof-coordinator.agent.md", "kind": "supervisor", "writes": false, "tools": ["read", "search", "execute", "agent"], "start": "user", "shell": "classifier, context retrieval, agent harness checks and tier checks only" },
+    { "id": "solution-architect", "file": ".github/agents/ccof-solution-architect.agent.md", "kind": "specialist", "writes": false, "tools": ["read", "search"], "start": "delegated" },
+    { "id": "security-reviewer", "file": ".github/agents/ccof-security-reviewer.agent.md", "kind": "specialist", "writes": false, "tools": ["read", "search"], "start": "delegated" },
+    { "id": "finops-specialist", "file": ".github/agents/ccof-finops-specialist.agent.md", "kind": "specialist", "writes": false, "tools": ["read", "search"], "start": "delegated" },
+    { "id": "test-designer", "file": ".github/agents/ccof-test-designer.agent.md", "kind": "specialist", "writes": false, "tools": ["read", "search"], "start": "delegated" },
+    { "id": "independent-reviewer", "file": ".github/agents/ccof-independent-reviewer.agent.md", "kind": "reviewer", "writes": false, "tools": ["read", "search"], "start": "delegated" },
+    { "id": "implementer", "file": ".github/agents/ccof-implementer.agent.md", "kind": "writer", "writes": true, "tools": ["read", "search", "edit", "execute"], "start": "human", "shell": "offline tests and checks under the A2 hooks and the owner's task file" },
+    { "id": "documentation-specialist", "file": ".github/agents/ccof-documentation-specialist.agent.md", "kind": "writer", "writes": true, "tools": ["read", "search", "edit"], "start": "human" }
+  ],
+  "runtimes": {
+    "copilot-cli": {
+      "source": "Copilot CLI 1.0.121-2 built-in documentation, topics agents, skills and parallel-work",
+      "fields": ["name", "description", "tools", "model", "disable-model-invocation", "user-invocable", "reasoning-effort", "model-policy", "mcp-servers", "skills", "hooks", "include-custom-instructions", "strict-tools-list", "deferred-tool-loading", "github", "infer"],
+      "tools": ["execute", "read", "edit", "search", "agent", "web", "todo"],
+      "delegation": "native task tool; /fleet runs independent todos as parallel subagents",
+      "handoffs": false,
+      "subagentAllowList": false
+    },
+    "vscode-copilot": {
+      "source": "code.visualstudio.com custom-agent file reference, harness compatibility",
+      "fields": ["name", "description", "tools", "model", "model-policy", "reasoning-effort", "skills", "deferred-tool-loading", "strict-tools-list", "include-custom-instructions", "github", "user-invocable", "disable-model-invocation", "infer", "target", "mcp-servers", "hooks"],
+      "tools": ["execute", "read", "edit", "search", "agent", "web", "todo"],
+      "delegation": "native task tool",
+      "handoffs": false,
+      "subagentAllowList": false,
+      "notForwarded": ["model-policy", "mcp-servers", "github", "deferred-tool-loading", "strict-tools-list", "include-custom-instructions"]
+    },
+    "vscode-local": {
+      "source": "code.visualstudio.com custom-agent file reference; the Local harness is deprecated and removed in February 2027",
+      "fields": ["name", "description", "argument-hint", "advancedOptions", "tools", "agents", "model", "model-policy", "reasoning-effort", "user-invocable", "disable-model-invocation", "infer", "target", "handoffs", "hooks"],
+      "tools": ["read", "search"],
+      "toolsNote": "Local uses VS Code tool names; only the read and search aliases are named in its documentation",
+      "delegation": "agent tool set with an agents allow-list",
+      "handoffs": true,
+      "subagentAllowList": true,
+      "deprecated": "2027-02"
+    },
+    "cloud-agent": {
+      "source": "docs.github.com custom agents configuration reference",
+      "fields": ["name", "description", "target", "tools", "model", "disable-model-invocation", "user-invocable", "infer", "mcp-servers", "metadata"],
+      "tools": ["execute", "read", "edit", "search", "agent"],
+      "delegation": "agent tool alias (custom agent tools)",
+      "handoffs": false,
+      "subagentAllowList": false
+    }
+  }
+}

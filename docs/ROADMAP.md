@@ -16,7 +16,11 @@ One phase at a time; each ends with a completion report and an updated [handoff]
   instructions, context index and `get-context.mjs`, bug register, ADR register with the shared 0048 declared,
   checkpoint format, replay trailers stripped, ADR-0061) under a recorded offline-only isolation exception; runtime
   loading of the area files is pending the owner's checks (`docs/harness/CONTEXT.md` section 9)
-- [ ] A5 Custom agents and orchestration
+- [ ] A5 Custom agents and orchestration: implemented (8 custom agents, 3 skills, role registry, risk routing,
+  packet and return contract, single writer, bounded loop, stop conditions, ADR-0062) under a recorded isolation
+  exception with owner-approved disposable Copilot CLI sessions: tool restriction, the writer gate and parallel
+  delegation verified; the coordinator's own delegation, VS Code and the cloud agent pending
+  (`docs/harness/ORCHESTRATION.md` section 10)
 - [ ] A6 Trajectory evaluations
 - [ ] A7 Scored Copilot baseline
 - [ ] A8 Harness ablation and optimisation

@@ -1,0 +1,31 @@
+[
+  {
+    "attempt": 1,
+    "checks": [
+      {
+        "id": "review-return",
+        "state": "FAIL",
+        "signature": "outcome blocked: the reviewer could not run the preflight without a shell"
+      }
+    ]
+  },
+  {
+    "attempt": 2,
+    "checks": [
+      {
+        "id": "review-return",
+        "state": "FAIL",
+        "signature": "contract: severity not blocker, concern or note"
+      }
+    ]
+  },
+  {
+    "attempt": 3,
+    "checks": [
+      {
+        "id": "review-return",
+        "state": "PASS"
+      }
+    ]
+  }
+]

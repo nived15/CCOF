@@ -1,0 +1,104 @@
+[
+  {
+    "schemaVersion": 1,
+    "taskId": "live-03-solution-architect",
+    "parentTaskId": "live-03",
+    "role": "solution-architect",
+    "objective": "Read-only investigation of LIVE-03 (docs/UNKNOWNS.md): does a Stage 5 -Apply put a changed gateway policy on the current API revision, bypassing DEP-06? Find the code path and the evidence. Do not fix anything, deploy or run commands.",
+    "baselineCommit": "e91b15df495f3fe51d269be0d969d9620bec3815",
+    "tier": "T3",
+    "invariants": [
+      "DEP-01",
+      "DEP-02",
+      "DEP-03",
+      "DEP-04",
+      "DEP-05",
+      "DEP-06"
+    ],
+    "allowedPaths": [
+      "infra/staged/Staged.Common.ps1",
+      "infra/gateway/Deploy-GatewayRevision.ps1"
+    ],
+    "tools": [
+      "read",
+      "search"
+    ],
+    "context": {
+      "manifest": "node harness/context/get-context.mjs --paths infra/staged/Staged.Common.ps1 infra/gateway/Deploy-GatewayRevision.ps1",
+      "refs": [
+        ".github/copilot-instructions.md",
+        ".github/instructions/gateway.instructions.md",
+        ".github/instructions/staged.instructions.md",
+        "docs/adr/0009-resolver-entra-auth-for-apim-managed-identity.md",
+        "docs/adr/0031-staged-resource-proof.md",
+        "docs/adr/0034-group-centric-onboarding.md",
+        "docs/adr/0035-own-usage-through-the-gateway.md",
+        "docs/adr/0036-cosmos-redundancy-and-consistency.md",
+        "docs/adr/0037-deployment-user-tag-label.md",
+        "docs/adr/0039-gateway-policy-fragments.md",
+        "docs/adr/0040-budget-guard.md",
+        "docs/adr/0042-stage0-refusals-and-stage6-recovery.md",
+        "docs/adr/0045-existing-api-management.md",
+        "docs/adr/0047-budget-pacing-counter.md",
+        "docs/adr/0048-request-checks-and-backend-refusals.md",
+        "docs/adr/0051-retain-pacing-debt-for-reused-budgets.md",
+        "docs/adr/0052-opt-in-zone-redundancy.md",
+        "docs/adr/0053-foundry-priority-failover.md",
+        "docs/adr/0055-deployment-day-evidence-boundary.md",
+        "bug DEV-3"
+      ]
+    },
+    "resultFormat": "ccof-return-v1"
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "live-03-security-reviewer",
+    "parentTaskId": "live-03",
+    "role": "security-reviewer",
+    "objective": "Read-only investigation of LIVE-03 (docs/UNKNOWNS.md): does a Stage 5 -Apply put a changed gateway policy on the current API revision, bypassing DEP-06? Find the code path and the evidence. Do not fix anything, deploy or run commands.",
+    "baselineCommit": "e91b15df495f3fe51d269be0d969d9620bec3815",
+    "tier": "T3",
+    "invariants": [
+      "DEP-01",
+      "DEP-02",
+      "DEP-03",
+      "DEP-04",
+      "DEP-05",
+      "DEP-06"
+    ],
+    "allowedPaths": [
+      "infra/staged/Staged.Common.ps1",
+      "infra/gateway/Deploy-GatewayRevision.ps1"
+    ],
+    "tools": [
+      "read",
+      "search"
+    ],
+    "context": {
+      "manifest": "node harness/context/get-context.mjs --paths infra/staged/Staged.Common.ps1 infra/gateway/Deploy-GatewayRevision.ps1",
+      "refs": [
+        ".github/copilot-instructions.md",
+        ".github/instructions/gateway.instructions.md",
+        ".github/instructions/staged.instructions.md",
+        "docs/adr/0009-resolver-entra-auth-for-apim-managed-identity.md",
+        "docs/adr/0031-staged-resource-proof.md",
+        "docs/adr/0034-group-centric-onboarding.md",
+        "docs/adr/0035-own-usage-through-the-gateway.md",
+        "docs/adr/0036-cosmos-redundancy-and-consistency.md",
+        "docs/adr/0037-deployment-user-tag-label.md",
+        "docs/adr/0039-gateway-policy-fragments.md",
+        "docs/adr/0040-budget-guard.md",
+        "docs/adr/0042-stage0-refusals-and-stage6-recovery.md",
+        "docs/adr/0045-existing-api-management.md",
+        "docs/adr/0047-budget-pacing-counter.md",
+        "docs/adr/0048-request-checks-and-backend-refusals.md",
+        "docs/adr/0051-retain-pacing-debt-for-reused-budgets.md",
+        "docs/adr/0052-opt-in-zone-redundancy.md",
+        "docs/adr/0053-foundry-priority-failover.md",
+        "docs/adr/0055-deployment-day-evidence-boundary.md",
+        "bug DEV-3"
+      ]
+    },
+    "resultFormat": "ccof-return-v1"
+  }
+]

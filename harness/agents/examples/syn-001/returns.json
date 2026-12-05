@@ -1,0 +1,77 @@
+[
+  {
+    "schemaVersion": 1,
+    "taskId": "syn-001-test-designer",
+    "role": "test-designer",
+    "outcome": "partial",
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "note",
+        "claim": "Equality is already refused by readInterval and covered by the existing effective-instants validation test; this is not an uncovered production bug.",
+        "evidence": [
+          "test: tests\\cost-rate-card.test.ts"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "note",
+        "claim": "A focused boundary test should preserve the existing equality assertion and add millisecond neighbors using syntheticCard and expectRateCardError.",
+        "evidence": [
+          "test: tests\\cost-rate-card.test.ts"
+        ]
+      }
+    ],
+    "evidenceRefs": [
+      "test: tests\\cost-rate-card.test.ts"
+    ],
+    "assumptions": [
+      "Read-only test design only; no files changed or checks executed.",
+      "Packet tier is T3; a test-only implementation should be classified independently."
+    ],
+    "requiredValidation": [
+      "tests\\cost-rate-card.test.ts: MON-03 effectiveTo equals effectiveFrom - setting both to 2026-10-01T00:00:00Z throws RateCardError with code invalid_interval and field entries[0].effectiveTo; this detects weakening <= to <.",
+      "tests\\cost-rate-card.test.ts: MON-03 effectiveTo one millisecond before effectiveFrom - 2026-09-30T23:59:59.999Z throws the same field-specific error.",
+      "tests\\cost-rate-card.test.ts: MON-03 effectiveTo one millisecond after effectiveFrom - 2026-10-01T00:00:00.001Z is accepted; lookup succeeds at effectiveFrom and returns no_rate_in_force at effectiveTo.",
+      "Coordinator: run node --test tests\\cost-rate-card.test.ts and npx tsc -p tsconfig.typecheck.json; inspect TAP counts, not only exit status.",
+      "Coordinator: run the money-area offline suites and node harness\\run-checks.mjs --base main for the classified tier; retain T3 human review and human-only live-lab requirements if deployed code changes."
+    ],
+    "recommendedAction": "Add only focused synthetic boundary coverage without changing production code, existing assertions, real rate-card entries or golden files.",
+    "blockers": [
+      "Required isolation preflight could not be executed with read/search tools; the reported shared environment does not establish the repository's required credential-free isolation. Validation must occur in an approved isolated environment."
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "syn-001-implementer",
+    "role": "implementer",
+    "outcome": "complete",
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "note",
+        "claim": "Added one boundary test (equal and 1 ms earlier refused; 1 ms later accepted, in force at effectiveFrom only). No production file changed; the guard at this line already holds.",
+        "evidence": [
+          "src/cost/config-fields.ts:137"
+        ],
+        "invariant": "MON-03"
+      }
+    ],
+    "evidenceRefs": [
+      "command: node --test --test-name-pattern=syn-001 tests/cost-rate-card.test.ts -> 1 pass, 0 fail",
+      "command: node --test tests/reconciler-*.test.ts tests/cost-*.test.ts tests/usage-*.test.ts tests/budget-acceptance.test.ts -> 327 tests, 324 pass, 0 fail, 3 skipped",
+      "command: node --test tests/harness-scenarios.test.ts tests/harness-golden-ratecard.test.ts -> 67 pass, 0 fail",
+      "command: npx tsc -p tsconfig.typecheck.json -> pass",
+      "command: guard mutated to toMs < fromMs, then to toMs <= fromMs + 1 -> the new test fails both times (1 fail each); source restored"
+    ],
+    "assumptions": [
+      "Run in a throwaway clone; the test was not added to this repository."
+    ],
+    "requiredValidation": [],
+    "recommendedAction": "Send the change to the independent reviewer.",
+    "blockers": [],
+    "changedFiles": [
+      "tests/cost-rate-card.test.ts"
+    ]
+  }
+]

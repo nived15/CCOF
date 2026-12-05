@@ -1,5 +1,5 @@
 ---
-applyTo: "harness/**,tests/**"
+applyTo: "harness/**,tests/**,.github/agents/**,.github/skills/**"
 description: "Test and harness rules: never weaken tests, golden files, the invariant register, tiers, evals and guard rails."
 ---
 
@@ -20,13 +20,16 @@ invariant with its sources and protecting tests, and `tests/harness-invariants.t
 - `harness/invariants.json` (register), `harness/tiers.json` (risk tiers), `harness/classify-change.mjs`,
   `harness/run-checks.mjs`, `harness/run-mutants.mjs` with `harness/mutants.json`.
 - `harness/evals/` (eval bank and trusted grader), `harness/hooks/` (Copilot hook policy),
-  `harness/isolation/preflight.mjs`, `harness/context/` (context index and retrieval).
+  `harness/isolation/preflight.mjs`, `harness/context/` (context index and retrieval), `harness/agents/` (agent roles,
+  routing, packets, single writer; `harness/agents/roles.json` is the role registry).
+- `.github/agents/` (custom agent profiles) and `.github/skills/` (skills): each profile must equal its role in
+  `harness/agents/roles.json`; check with `node harness/agents/orchestrate.mjs check`.
 - `tests/helpers/`, `tests/scenarios/`, `tests/golden/`, `tests/fixtures/`.
 
 ## Decisions
 
 - ADR-0056 regression harness; ADR-0057 agentic programme; ADR-0058 isolation; ADR-0059 hooks; ADR-0060 trusted
-  evals; ADR-0061 context and project memory.
+  evals; ADR-0061 context and project memory; ADR-0062 custom agents and orchestration (proposed until merged).
 
 ## Past mistakes
 
@@ -36,6 +39,8 @@ invariant with its sources and protecting tests, and `tests/harness-invariants.t
 - P7 mutants survived because boundaries had no exact-value test; add one for each new guard.
 - A wall-clock assertion was flaky under load; time a step with its own clock.
 - K-5 (Store `python3`) and K-8 (path with spaces) are environment failures, not code failures.
+- Agent tool lists: runtimes ignore unknown tool names silently, and no list means every tool. Never widen a read-only
+  role; a profile instruction is not a permission boundary (`docs/harness/ORCHESTRATION.md` section 8).
 
 ## Checks
 
@@ -44,6 +49,7 @@ node --test tests/harness-*.test.ts
 node harness/classify-change.mjs --base main
 node harness/run-checks.mjs --base main --dry-run
 node harness/context/get-context.mjs --validate
+node harness/agents/orchestrate.mjs check
 ```
 
 ## Do not

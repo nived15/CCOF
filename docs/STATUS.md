@@ -1,5 +1,26 @@
 # Current work
 
+## Agentic A5: custom agents and orchestration (2026-12-05)
+
+**Active packet:** A5 only, branch `harness/a5` from `e91b15d` (after the owner merged A4); not merged. State:
+`IMPLEMENTED`, not complete. Built under a **recorded isolation exception** (preflight still `UNSAFE`): no `az`, no
+`gh`, documentation-only network, no push, plus **owner-approved disposable Copilot CLI sessions** in a throwaway clone
+with shell denied (ADR-0062, proposed until merged).
+
+- **Agents:** 8 profiles in `.github/agents/`: coordinator (`read, search, execute, agent`); architect, security,
+  FinOps, test designer and independent reviewer (`read, search`); implementer (`read, search, edit, execute`) and
+  documentation specialist (`read, search, edit`), both started only by a person.
+- **Orchestration:** `harness/agents/` routes from the classifier (no specialist by default), drafts packets with
+  focused context, checks returns (attributable, bounded, evidence with real line numbers), allows one writer per
+  workspace, limits retries to 3 and lists the stops a person must decide. Skills: gateway validation, customer
+  replay, release assessment.
+- **Runtime (Copilot CLI 1.0.122-1):** a `[read, search]` profile cannot edit (controlled pair); a coordinator cannot
+  start the implementer; two specialists ran in parallel as native subagents. The real coordinator stopped at its
+  preflight rule, so its own delegation is still to be shown on the clean VM.
+- **LIVE-03 (read-only):** confirmed from code: a Stage 5 `-Apply` deploys the policy under the plain API ID (the
+  current revision). Not fixed; still an owner decision.
+- **Owner:** `docs/harness/ORCHESTRATION.md` section 10.
+
 ## Agentic A4: context engineering and project memory (2026-12-05)
 
 **Active packet:** A4 only; merged to `main` at `40d28fd` (owner, 2026-12-05). State: `IMPLEMENTED`, not complete. Built

@@ -1,5 +1,22 @@
 # Change log
 
+## 2026-12-05 — Agentic A5: custom agents and orchestration
+
+- **Custom agents** in `.github/agents/`: `ccof-coordinator`, `ccof-solution-architect`, `ccof-security-reviewer`,
+  `ccof-finops-specialist`, `ccof-test-designer`, `ccof-independent-reviewer`, `ccof-implementer`,
+  `ccof-documentation-specialist`. Only portable fields; read-only roles have `read, search`; only the coordinator
+  delegates; writers have `disable-model-invocation: true`.
+- **Skills** in `.github/skills/`: `ccof-gateway-validation`, `ccof-customer-replay`, `ccof-release-assessment`.
+- **`harness/agents/`**: `roles.json` (roles, tools, limits, runtime support), routing and stop conditions from the
+  classifier, the `ccof-return-v1` packet and return contract, single-writer and scope checks, the bounded
+  evaluator loop, and `orchestrate.mjs` (`check`, `route`, `packets`, `check-packet`, `check-return`, `check-pair`,
+  `check-scopes`, `next`, `task-file`). Worked examples: a synthetic task and a read-only LIVE-03 investigation.
+- **Guard rails** (owner-approved): agents and `harness/agents/**` are T2 and hook-protected; skills T1; the harness
+  area file covers agents and skills.
+- **Tests:** new `tests/harness-agents.test.ts` (16); hook and tier tests extended.
+- Docs: `docs/harness/ORCHESTRATION.md` (not named `AGENTS.md`: Copilot loads any `AGENTS.md` as instructions), ADR-0062 (proposed until merged), the A1 permission matrix, HOOKS.md, GUIDANCE.md.
+  `LIVE-03` added to the context index.
+
 ## 2026-12-05 — Agentic A4 merged to main
 
 - The owner had A4 (`40d28fd`) pushed to `main` as a fast-forward from `c8d2064`. ADR-0061 is accepted.

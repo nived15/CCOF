@@ -279,7 +279,7 @@ the PR template.
 - `.github/agents/ccof-reviewer.agent.md` (read, search; shell only for the classifier and checks): the `review`
   prompt as an agent, ends with a verdict.
 - `harness/tiers.json`: add `.github/agents/**` to `internal-tooling` (T1). **Needs owner approval.**
-- `docs/harness/AGENTS.md` (new): the flow, who approves each step, and how the handoff passes between agents.
+- `docs/harness/ORCHESTRATION.md` (new): the flow, who approves each step, and how the handoff passes between agents.
 
 **Tier.** T1 once the tier rule exists.
 **Depends on.** A2 (hooks guard the implementer), A4 (context the agents load).
@@ -296,6 +296,20 @@ guidance test).
 Decide whether organisation-level agents are allowed (`customAgents.defaultLocalOnly`).
 
 **Out of scope.** Dynamic multi-agent workflows, MCP servers, agents that call Azure, autonomous merge.
+
+**As built (2026-12-05, ADR-0062).** The owner widened the scope in the A5 request. Differences, with reasons:
+- Eight agents, not three (coordinator; architect, security, FinOps, test designer and independent reviewer, all
+  `read, search`; implementer; documentation specialist). Writers have `disable-model-invocation: true`.
+- A deterministic layer in `harness/agents/` (role registry, routing from the classifier, packet and return
+  contract, single writer, bounded loop, stop conditions, task-file bridge to A2) and `tests/harness-agents.test.ts`.
+- Three skills in `.github/skills/`; the four prompt files stay (owner decision); moving them to skills is open.
+- Tier rule: `.github/agents/**` and `harness/agents/**` are T2 `agent-guardrails`, `.github/skills/**` T1, all
+  hook-protected (owner-approved), with an affected-tests rule.
+- Runtime checked in disposable Copilot CLI sessions (owner-approved): tool restriction, writer gate and parallel
+  delegation verified; the real coordinator's delegation, hooks during delegation, VS Code and the cloud agent pending.
+- Built on `main` after the owner merged A4 (`40d28fd`, `e91b15d`).
+- The guide is `docs/harness/ORCHESTRATION.md`, not `AGENTS.md`: Copilot loaded a file named `AGENTS.md` under
+  `docs/harness/` as instructions while this phase was being built, which would make it a second instruction source.
 
 ---
 

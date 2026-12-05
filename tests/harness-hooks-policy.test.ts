@@ -38,6 +38,14 @@ const write = (p: string, c = ctx()) => { const v = classifyPath(p, "write", c, 
 const read = (p: string, c = ctx()) => { const v = classifyPath(p, "read", c, policy, c.task); return `${v.decision}:${v.reasonCode}`; };
 const tool = (toolName: unknown, toolArgs: unknown, c = ctx()) => { const v = evaluateToolCall({ toolName, toolArgs }, c); return `${v.decision}:${v.reasonCode}`; };
 
+test("A5 (ADR-0062): agent profiles, skills and the agent harness are protected unless the task approves them", () => {
+  const open = { ...task, writePaths: [".github/**", "harness/**"], approvedProtectedPaths: [] };
+  for (const p of [".github/agents/ccof-reviewer.agent.md", ".github/skills/ccof-release-assessment/SKILL.md", "harness/agents/routing.mjs"]) {
+    assert.equal(write(p, ctx({ task: open })), "deny:PROTECTED_PATH", p);
+    assert.equal(write(p, ctx({ task: { ...open, approvedProtectedPaths: [".github/agents/**", ".github/skills/**", "harness/agents/**"] } })), "allow:OK", p);
+  }
+});
+
 test("traversal, absolute paths and junctions are judged by where they really point", () => {
   assert.equal(write("harness/evals/a.txt"), "allow:OK");
   // A3 (ADR-0060): grader assets are protected unless the owner approves them in the task file.

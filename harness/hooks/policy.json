@@ -6,6 +6,7 @@
     ".github/workflows/**", ".ironclad/**",
     "package.json", "package-lock.json", "admin/package.json", "admin/package-lock.json", "client/package.json", "client/package-lock.json",
     ".github/hooks/**", "harness/hooks/**", "harness/isolation/**", "harness/evals/**",
+    ".github/agents/**", ".github/skills/**", "harness/agents/**",
     ".github/copilot-instructions.md", ".github/instructions/**", ".github/prompts/**", ".github/copilot/**",
     ".claude/**", ".gitignore", ".git/**", ".env.agent/**",
     "tests/fixtures/customer/**"

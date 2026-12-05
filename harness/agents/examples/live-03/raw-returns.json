@@ -1,0 +1,330 @@
+[
+  {
+    "schemaVersion": 1,
+    "taskId": "live-03-solution-architect",
+    "role": "solution-architect",
+    "outcome": "complete",
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "claim": "LIVE-03 is confirmed in code: Stage 5 -Apply always passes a policy rendered from the checked-out candidate code into stage5-config.bicep, which deploys it to the current API revision.",
+        "evidence": [
+          "infra/staged/Staged.Application.ps1:46",
+          "infra/staged/Staged.Application.ps1:81",
+          "infra/staged/Staged.Application.ps1:91",
+          "infra/staged/stage5-config.bicep:110",
+          "infra/staged/stage5-config.bicep:119"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F2",
+        "severity": "blocker",
+        "claim": "The policy resource's parent is the API named plain `apiId`, with no `;rev=N` suffix, so ARM writes the policy to the current revision and never creates a non-current one.",
+        "evidence": [
+          "infra/quickstart/modules/apim-api.bicep:37",
+          "infra/quickstart/modules/apim-api.bicep:39",
+          "infra/quickstart/modules/apim-api.bicep:101",
+          "infra/quickstart/modules/apim-api.bicep:102",
+          "infra/quickstart/modules/apim-api.bicep:106"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F3",
+        "severity": "blocker",
+        "claim": "Stage 5 -Apply uses incremental `deployment group create` with no revision handling, no digest confirmation and no current-revision check.",
+        "evidence": [
+          "infra/staged/Staged.Common.ps1:448",
+          "infra/staged/Staged.Common.ps1:473",
+          "infra/staged/Staged.Common.ps1:474"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F4",
+        "severity": "concern",
+        "claim": "The Stage 5 input hash covers configuration only (apim, gateway and the rest), not the rendered policy or template digest, so a code-only policy change keeps the stage marked unchanged.",
+        "evidence": [
+          "infra/staged/Staged.Common.ps1:185",
+          "infra/staged/Staged.Common.ps1:195",
+          "infra/staged/Staged.Common.ps1:299"
+        ],
+        "invariant": "DEP-04"
+      },
+      {
+        "id": "F5",
+        "severity": "blocker",
+        "claim": "When the input and prerequisite hashes match, the preview prints 'no configuration change; -Apply redeploys the same template (idempotent)' and returns before both the parameter comparison and the what-if, so a changed policyXml or policyFragments parameter is never shown.",
+        "evidence": [
+          "infra/staged/Staged.Common.ps1:439",
+          "infra/staged/Staged.Common.ps1:441",
+          "infra/staged/Staged.Common.ps1:451",
+          "infra/staged/Staged.Common.ps1:453",
+          "infra/staged/Staged.Common.ps1:467"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F6",
+        "severity": "concern",
+        "claim": "The parameter comparison would already reveal the problem, since it compares every parameter with the applied snapshot and prints changed parameter names without values, but the no-change shortcut on line 451 runs first and skips it.",
+        "evidence": [
+          "infra/staged/Staged.Common.ps1:451",
+          "infra/staged/Staged.Common.ps1:453",
+          "infra/staged/Staged.Common.ps1:455",
+          "infra/staged/Staged.Common.ps1:461"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F7",
+        "severity": "concern",
+        "claim": "The supported path, Deploy-GatewayRevision.ps1, keeps DEP-06: it diffs against the current policy, needs the typed digest or a pinned answers file, creates revision N+1 from the current one, saves the policy there and checks isCurrent is false both before and after the save.",
+        "evidence": [
+          "infra/gateway/Deploy-GatewayRevision.ps1:9",
+          "infra/gateway/Deploy-GatewayRevision.ps1:17",
+          "infra/gateway/GatewayDeploy.psm1:185",
+          "infra/gateway/GatewayDeploy.psm1:210",
+          "infra/gateway/GatewayDeploy.psm1:214",
+          "infra/gateway/GatewayDeploy.psm1:222",
+          "infra/gateway/GatewayDeploy.psm1:228"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F8",
+        "severity": "concern",
+        "claim": "Policy fragments are named by their content hash, so a changed fragment gets a new name and old ones are not overwritten; the bypass is the API policy (and usage policy) write to the current revision, not the fragments.",
+        "evidence": [
+          "infra/gateway/render.ts:86",
+          "infra/gateway/render.ts:88",
+          "infra/quickstart/modules/apim-api.bicep:91",
+          "doc: docs/adr/0039-gateway-policy-fragments.md Decision"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F9",
+        "severity": "concern",
+        "claim": "Stage 5 also writes the my-usage operation policy to the current revision, and Deploy-GatewayRevision only saves the API policy, so a usage-policy upgrade has no non-current-revision path and the LIVE-03 workaround does not cover it.",
+        "evidence": [
+          "infra/quickstart/modules/apim-api.bicep:113",
+          "infra/quickstart/modules/apim-api.bicep:125",
+          "infra/quickstart/modules/apim-api.bicep:130",
+          "infra/gateway/GatewayDeploy.psm1:222"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F10",
+        "severity": "concern",
+        "claim": "ADR-0039 (accepted) explicitly has the staged path deploy the API policy through apim-api.bicep, which conflicts with the DEP-06 rule that the policy goes out only as a non-current revision; neither document limits Stage 5 to the first deployment.",
+        "evidence": [
+          "doc: docs/adr/0039-gateway-policy-fragments.md Decision, third bullet",
+          "harness/invariants.json:496",
+          ".github/instructions/gateway.instructions.md:21"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F11",
+        "severity": "concern",
+        "claim": "The invariant register lists DEP-06 as 'verified' but also as a known gap, and its sources name only Deploy-GatewayRevision.ps1 and ADR-0039, so no harness check covers the Stage 5 path.",
+        "evidence": [
+          "harness/invariants.json:494",
+          "harness/invariants.json:497",
+          "harness/invariants.json:499",
+          "harness/invariants.json:548",
+          "harness/invariants.json:549"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F12",
+        "severity": "concern",
+        "claim": "Fix option A, adding the rendered policy or template digest to the Stage 5 input hash, would mark every existing customer's Stage 5 stale after a code upgrade, which breaks DEP-04 and the customer-replay golden test.",
+        "evidence": [
+          "harness/invariants.json:463",
+          "doc: docs/harness/GOLDEN.md tests/Test-HarnessCustomerReplay.ps1 row and line 47",
+          "infra/staged/Staged.Common.ps1:299"
+        ],
+        "invariant": "DEP-04"
+      },
+      {
+        "id": "F13",
+        "severity": "note",
+        "claim": "Fix option B, a preview that compares the rendered policy digest with the deployed current-revision policy and warns or refuses, needs no change to state or hashes and follows the owner question in LIVE-03; it must treat 'API not yet created' as a first deployment, and it adds an ARM read to the preview.",
+        "evidence": [
+          "docs/UNKNOWNS.md:9",
+          "infra/staged/Staged.Common.ps1:503",
+          "infra/gateway/GatewayDeploy.psm1:185"
+        ],
+        "invariant": "DEP-04"
+      },
+      {
+        "id": "F14",
+        "severity": "note",
+        "claim": "Fix option C, where Stage 5 writes the API and usage policies only on first deployment and leaves upgrades to Deploy-GatewayRevision, closes the bypass by design but changes the ADR-0039 decision and needs a usage-policy revision path, so it needs a new or superseding ADR.",
+        "evidence": [
+          "doc: docs/adr/0039-gateway-policy-fragments.md Decision",
+          "infra/quickstart/modules/apim-api.bicep:106"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F15",
+        "severity": "note",
+        "claim": "For version skew, the old policy must stay current while the new resolver runs until its revision is made current; a Stage 5 -Apply that moves the current revision forward together with the Function Apps removes that window and the -MakeCurrent rollback point.",
+        "evidence": [
+          "docs/harness/VERSION-SKEW.md:3",
+          "docs/harness/VERSION-SKEW.md:5",
+          "infra/gateway/Deploy-GatewayRevision.ps1:5"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F16",
+        "severity": "note",
+        "claim": "ADR-0031 is accepted only for Stage 1, with later-stage entry points still pending, so no accepted ADR yet governs Stage 5's proof or preview behaviour; ADR-0034 is proposed and not relevant here.",
+        "evidence": [
+          "docs/adr/0031-staged-resource-proof.md:3"
+        ],
+        "invariant": "DEP-01"
+      }
+    ],
+    "evidenceRefs": [
+      "infra/staged/Staged.Common.ps1:185-207",
+      "infra/staged/Staged.Common.ps1:418-484",
+      "infra/staged/Staged.Application.ps1:44-91",
+      "infra/quickstart/modules/apim-api.bicep:37-130",
+      "infra/gateway/Deploy-GatewayRevision.ps1:1-63",
+      "infra/gateway/GatewayDeploy.psm1:175-235",
+      "infra/gateway/render.ts:60-92",
+      "docs/adr/0039-gateway-policy-fragments.md",
+      "docs/UNKNOWNS.md:9",
+      "docs/harness/ISOLATION.md:191-192",
+      "docs/harness/VERSION-SKEW.md",
+      "harness/invariants.json:461-550"
+    ],
+    "assumptions": [
+      "To trace the code path, I read Staged.Application.ps1, stage5-config.bicep, quickstart/modules/apim-api.bicep, GatewayDeploy.psm1 and render.ts as well as the two allowed paths.",
+      "I assume the GeneratedDir policy used by Stage 5 is rendered from the current checkout during the Stage 5 run; I did not open the render call that produces it.",
+      "I assume an incremental ARM PUT to Microsoft.ApiManagement/service/apis/policies with parent `apiId` and no ;rev= suffix updates the current revision; this matches APIM behaviour but was not checked live in this task."
+    ],
+    "requiredValidation": [
+      "Unit test: with matching Stage 5 hashes and a changed policyXml or policyFragments parameter, the preview must not print 'no configuration change' (it should show the changed parameters or the policy digest difference).",
+      "Customer replay (tests/Test-HarnessCustomerReplay.ps1) must still pass, so the fix does not make Stage 5 stale (DEP-04).",
+      "A harness assertion that closes the DEP-06 known gap: no path except Deploy-GatewayRevision writes apis/policies to a revision that is current once the API exists.",
+      "tests/Test-GatewayRevisionFragments.ps1 and tests/gateway-policy-fragments.test.ts stay green."
+    ],
+    "recommendedAction": "Treat LIVE-03 as confirmed and keep the Deploy-GatewayRevision-only workaround; the owner should choose between the preview digest check (option B, T3, no contract change) and moving policy upgrades out of Stage 5 (option C, which needs an ADR superseding part of ADR-0039 and a usage-policy revision path), and should not use option A because it breaks DEP-04.",
+    "blockers": []
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "live-03-security-reviewer",
+    "role": "security-reviewer",
+    "outcome": "complete",
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "high",
+        "claim": "Stage 5 -Apply writes the newly rendered gateway policy to the API's current revision. The Bicep policy resource's parent is the API named only by apiId, with no ';rev=N', so a policy upgrade goes live at once instead of going to a new non-current revision.",
+        "evidence": [
+          "infra/staged/Staged.Application.ps1:40",
+          "infra/staged/Staged.Application.ps1:46",
+          "infra/staged/Staged.Application.ps1:81",
+          "infra/staged/Staged.Application.ps1:91",
+          "infra/staged/stage5-config.bicep:111-122",
+          "infra/quickstart/modules/apim-api.bicep:37-39",
+          "infra/quickstart/modules/apim-api.bicep:101-108",
+          "doc: .github/instructions/gateway.instructions.md DEP-06 (line 21)"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F2",
+        "severity": "high",
+        "claim": "When the Stage 5 input and prerequisite hashes match, preview returns before running what-if and says '-Apply redeploys the same template (idempotent)'. This is printed even when the rendered policy digest differs from the deployed one, so the operator sees no policy diff before an -Apply that changes the live gateway.",
+        "evidence": [
+          "infra/staged/Staged.Common.ps1:438-442",
+          "infra/staged/Staged.Common.ps1:450",
+          "infra/staged/Staged.Common.ps1:467-470",
+          "doc: docs/UNKNOWNS.md LIVE-03 (line 9)"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F3",
+        "severity": "medium",
+        "claim": "The Stage 5 input hash covers configuration only: config.gateway, but not the rendered policy, render.ts or the policy templates. Under DEP-04 a code-only policy change therefore never makes Stage 5 stale, which is why F2's 'no configuration change' path is taken.",
+        "evidence": [
+          "infra/staged/Staged.Common.ps1:185-205",
+          "infra/staged/Staged.Common.ps1:194",
+          "doc: .github/instructions/staged.instructions.md DEP-04 (line 19)"
+        ],
+        "invariant": "DEP-04"
+      },
+      {
+        "id": "F4",
+        "severity": "high",
+        "claim": "Stage 5 -Apply has none of the controls in Deploy-GatewayRevision.ps1. The script requires the operator to type the digest or supply pinned answers with the approver's object ID, creates revision N+1 from the current revision, checks isCurrent is false before and after saving the policy, and never calls the releases endpoint. Invoke-StgBicep -Apply only runs 'az deployment group create --mode Incremental' and checks provisioningState.",
+        "evidence": [
+          "infra/gateway/Deploy-GatewayRevision.ps1:9-17",
+          "infra/gateway/GatewayDeploy.psm1:212-214",
+          "infra/gateway/GatewayDeploy.psm1:228",
+          "infra/staged/Staged.Common.ps1:466-468"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F5",
+        "severity": "medium",
+        "claim": "Stage 5 also writes service-level policyFragments, which every revision shares, with no revision gating. Deploy-GatewayRevision relies on content-derived fragment IDs so that saving fragments does not change the current revision. I could not confirm from the files in scope that Stage 5's fragment IDs come from the same content-derived split, so whether a Stage 5 fragment overwrite reaches the live revision is unverified.",
+        "evidence": [
+          "infra/quickstart/modules/apim-api.bicep:91-99",
+          "infra/gateway/GatewayDeploy.psm1:217-220",
+          "infra/staged/Staged.Application.ps1:46"
+        ],
+        "invariant": "DEP-06"
+      },
+      {
+        "id": "F6",
+        "severity": "medium",
+        "claim": "No test protects DEP-06 (coverage 'none'; it is listed in knownGaps), so neither the Stage 5 path writing to the current revision nor the non-current revision creation is asserted anywhere.",
+        "evidence": [
+          "harness/invariants.json:494-505",
+          "harness/invariants.json:547-550"
+        ],
+        "invariant": "DEP-06"
+      }
+    ],
+    "evidenceRefs": [
+      "infra/staged/Staged.Common.ps1:185-205",
+      "infra/staged/Staged.Common.ps1:418-446",
+      "infra/staged/Staged.Common.ps1:448-484",
+      "infra/staged/Staged.Application.ps1:26-91",
+      "infra/staged/stage5-config.bicep:111-122",
+      "infra/quickstart/modules/apim-api.bicep:37-108",
+      "infra/gateway/Deploy-GatewayRevision.ps1:1-61",
+      "infra/gateway/GatewayDeploy.psm1:177-231",
+      "docs/UNKNOWNS.md:9",
+      "harness/invariants.json:461-505"
+    ],
+    "assumptions": [
+      "I followed the call chain from the allowed Staged.Common.ps1 into Staged.Application.ps1 (Invoke-Stage5), stage5-config.bicep, quickstart/modules/apim-api.bicep and GatewayDeploy.psm1 under the packet's 'code they call' scope.",
+      "Line ranges for stage5-config.bicep:111-122 are approximate, taken from the viewed 'module api' block.",
+      "The first Stage 5 apply on a new API has to write the current revision because there is nothing earlier to stage against. The finding concerns re-applying after a code-only policy change, as LIVE-03 describes.",
+      "This does not directly let a refused request through. It lets an unstaged policy, possibly broken or with weaker checks, go live without the DEP-06 revision and approval step, so I rated it high rather than blocker."
+    ],
+    "requiredValidation": [
+      "A test, such as Test-StagedStages.ps1, that sets a matching Stage 5 hash, renders a policy whose digest differs from the recorded or deployed one, and asserts the preview does not print 'idempotent' (it should warn or refuse).",
+      "A DEP-06 test that asserts Deploy-GatewayRevision creates the revision with isCurrent false and never calls /releases on the create path.",
+      "On a live tenant, read only: compare the current revision's policy digest with the rendered digest before any Stage 5 -Apply."
+    ],
+    "recommendedAction": "Owner decision on the T3 change. The Stage 5 preview and apply should compare the rendered policy and fragment digest with the current revision's deployed policy, and refuse the apply when they differ unless the operator uses Deploy-GatewayRevision.ps1. Until then, keep the LIVE-03 workaround in docs/STATUS.md and docs/harness/LIVE.md.",
+    "blockers": []
+  }
+]

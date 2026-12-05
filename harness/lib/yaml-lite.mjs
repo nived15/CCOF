@@ -25,6 +25,13 @@ function scalar(text) {
 }
 
 // Flow collections: { a: 1, b: [x, y] }.
+// Keys that would change an object's prototype are refused, so a document cannot hide fields from its reader.
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+function setKey(out, key, value) {
+  if (UNSAFE_KEYS.has(key)) throw new Error(`yaml: key "${key}" is not allowed`);
+  out[key] = value;
+}
+
 function parseFlow(text) {
   let i = 0;
   const ws = () => { while (i < text.length && /\s/.test(text[i])) i++; };
@@ -58,16 +65,18 @@ function parseFlow(text) {
     const out = {};
     for (;;) {
       ws();
+      if (i >= text.length) throw new Error("yaml: unterminated flow mapping");
       if (text[i] === "}") { i++; return out; }
       const key = text[i] === '"' || text[i] === "'" ? quoted() : plain([",", "}", ":"]);
       ws();
       // A flow key without ':' has a null value (YAML 1.2 §7.4): "{ a: x, b c }" reads b c as a key.
-      if (text[i] === "," || text[i] === "}") { out[String(key)] = null; if (text[i] === ",") i++; continue; }
+      if (text[i] === "," || text[i] === "}") { setKey(out, String(key), null); if (text[i] === ",") i++; continue; }
       if (text[i] !== ":") throw new Error(`yaml: expected ':' in flow mapping near ${text.slice(i, i + 30)}`);
       i++;
-      out[String(key)] = value();
+      setKey(out, String(key), value());
       ws();
       if (text[i] === ",") i++;
+      else if (text[i] !== "}") throw new Error(`yaml: expected "," or "}" in flow mapping near ${text.slice(i, i + 30)}`);
     }
   }
   function seq() {
@@ -75,10 +84,12 @@ function parseFlow(text) {
     const out = [];
     for (;;) {
       ws();
+      if (i >= text.length) throw new Error("yaml: unterminated flow sequence");
       if (text[i] === "]") { i++; return out; }
       out.push(value());
       ws();
       if (text[i] === ",") i++;
+      else if (text[i] !== "]") throw new Error(`yaml: expected "," or "]" in flow sequence near ${text.slice(i, i + 30)}`);
     }
   }
   const v = value();
@@ -174,7 +185,7 @@ export function parseYaml(source) {
       const kv = splitKey(l.content);
       if (!kv) throw new Error(`yaml: expected 'key: value' at line ${pos + 1}: ${l.content.slice(0, 40)}`);
       pos++;
-      out[String(kv[0])] = valueAfterKey(kv[1], indent);
+      setKey(out, String(kv[0]), valueAfterKey(kv[1], indent));
     }
     return out;
   }

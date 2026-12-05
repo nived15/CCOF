@@ -18,7 +18,7 @@ Every area file has the same headings: Purpose, Invariants, Key files, Decisions
 | `admin-ui.instructions.md` | `admin/ui-v3/**`, `admin/ui/**`, `admin/dev/**`, `admin/Build-Ui.mjs` | group-only console, shared text rules, built output |
 | `client.instructions.md` | `client/**`, `scripts/client/**` | CLI-01, SEC-06; setup and restore pairs; DG-1, MAC-8, K-7 |
 | `analytics.instructions.md` | `analytics/**` | DATA-02, MON-02; ledger columns, workbook build; GW-6, guid IDs |
-| `harness.instructions.md` | `harness/**`, `tests/**` | never weaken tests; register, tiers, guard rails, evals; EVAL-NULL-PASS, EVAL-EARLY-EXIT |
+| `harness.instructions.md` | `harness/**`, `tests/**`, `.github/agents/**`, `.github/skills/**` | never weaken tests; register, tiers, guard rails, evals, agent profiles; EVAL-NULL-PASS, EVAL-EARLY-EXIT |
 | `docs.instructions.md` | `docs/**` | DOC-01; docs tests, ADR numbering and the shared 0048, plain language, no customer data |
 
 Prompts in `.github/prompts/`, run from VS Code Copilot Chat (Local harness) with `/bugfix`, `/feature`,

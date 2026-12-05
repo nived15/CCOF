@@ -30,7 +30,7 @@ const AREAS: Record<string, string[]> = {
   "admin-ui": ["admin/ui-v3/**", "admin/ui/**", "admin/dev/**", "admin/Build-Ui.mjs"],
   client: ["client/**", "scripts/client/**"],
   analytics: ["analytics/**"],
-  harness: ["harness/**", "tests/**"],
+  harness: ["harness/**", "tests/**", ".github/agents/**", ".github/skills/**"],
 };
 // The always-loaded instructions must not grow: the budget is their size before A4 (about 10,140 characters with LF\n// line endings), set by the repository. GitHub's guidance only says shorter is better (at most about 1,000 lines).
 const GLOBAL_BUDGET = { chars: 10150, lines: 135 };
