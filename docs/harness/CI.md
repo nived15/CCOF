@@ -9,7 +9,7 @@ Three workflows guard `main`. None of them has Azure credentials or secrets, and
 | `public-ci.yml` (`public-source-ci`) | every push and pull request | the full `npm test`, typecheck, build and every Bicep template on Node 22 and 26 |
 | `harness.yml`, job **Harness tier checks** | every pull request | `node harness/run-checks.mjs --base origin/<base>`: classifies the change and runs every check its tier requires |
 | `harness.yml`, jobs **Mutation sentinels** and **Dependency audit** | nightly 02:00 IST, or by hand (`workflow_dispatch`) | `node harness/run-mutants.mjs` (report kept as the `mutants-report` artifact), and `npm audit --audit-level=high` on the root, admin and client lockfiles |
-| `copilot-setup-steps.yml` | before every Copilot cloud agent session; on changes to itself | installs Node 22, .NET 10, Bicep v0.46.1 and the root, admin and client packages on Ubuntu |
+| `copilot-setup-steps.yml` | before every Copilot cloud agent session; on changes to itself | sets `CCOF_LIVE_TESTS`, `CCOF_LIVE_SMOKE` and `CCOF_UPDATE_GOLDEN` to `0`; runs the offline isolation preflight (`node harness/isolation/preflight.mjs`) before any install; then installs Node 22, .NET 10, Bicep v0.46.1 and the root, admin and client packages on Ubuntu. If the preflight fails, Copilot skips the remaining setup steps but still starts, so read the result in the setup log (`docs/harness/ISOLATION.md`). |
 
 ## Run the PR checks locally
 

@@ -35,6 +35,10 @@ production system.
 7. **Never push, merge, force-push or change branch protection unless the user explictly allows** Work on a branch; the human merges or asks you to merge.
 8. **Stop and ask** if a task conflicts with an invariant below, needs a new dependency, or needs a
    change to `package.json`/lockfiles, `.github/workflows/`, or `.ironclad/charter.json`.
+9. **Work only in an isolated, credential-free environment**: no Azure, Entra, GitHub-write or model credentials, no
+   customer data, no route to the customer's network. Run `node harness/isolation/preflight.mjs` at the start of a
+   session; if it does not exit 0, stop and tell the owner. A clean result is a diagnostic, not proof
+   (`docs/harness/ISOLATION.md`, ADR-0058).
 
 ## Invariants (short form; authoritative list: `harness/invariants.json`)
 

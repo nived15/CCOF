@@ -66,7 +66,24 @@ test("the Copilot setup job has the required name, allowed settings and the repo
   assert.match(run, /az bicep install --version v0\.46\.1/);
   assert.match(run, /\$PSVersionTable/);
   for (const prefix of ["npm ci", "npm --prefix admin ci", "npm --prefix client ci"]) assert.ok(run.includes(prefix), prefix);
-  assert.match(run, /CCOF_LIVE_TESTS=0/);
+  for (const flag of ["CCOF_LIVE_TESTS", "CCOF_LIVE_SMOKE", "CCOF_UPDATE_GOLDEN"]) assert.match(run, new RegExp(`echo "${flag}=0" >> "\\$GITHUB_ENV"`), flag);
+});
+
+test("the Copilot setup job runs the isolation preflight after the flags are off and before anything is installed", () => {
+  const steps = stepsOf(workflows[1].doc.jobs["copilot-setup-steps"]);
+  const at = (match: (s: Obj) => boolean, what: string) => {
+    const i = steps.findIndex(match);
+    assert.ok(i >= 0, `${what} step missing`);
+    return i;
+  };
+  const flags = at((s) => /CCOF_UPDATE_GOLDEN=0/.test(String(s.run ?? "")), "flags");
+  const preflight = at((s) => String(s.run ?? "").trim() === "node harness/isolation/preflight.mjs", "preflight");
+  const node = at((s) => String(s.uses).startsWith("actions/setup-node"), "setup-node");
+  const installs = steps.map((s, i) => ({ s, i })).filter(({ s }) => String(s.uses).startsWith("actions/setup-dotnet") || /npm (--prefix \w+ )?ci|az bicep install/.test(String(s.run ?? "")));
+  assert.ok(installs.length >= 3, "install steps found");
+  assert.ok(flags < preflight && node < preflight, "flags and Node come before the preflight");
+  for (const { s, i } of installs) assert.ok(preflight < i, `preflight runs before ${s.name ?? s.uses}`);
+  assert.equal(steps[preflight]["continue-on-error"], undefined);
 });
 
 test("run-checks runs each distinct required command once and reports failures and manual checks", () => {

@@ -1,7 +1,7 @@
 # Agentic engineering programme: status
 
 Plan: [AGENTIC-PLAN.md](AGENTIC-PLAN.md). Handoff: [AGENTIC-HANDOFF.md](AGENTIC-HANDOFF.md).
-Last updated: 2026-12-05, branch `harness/agentic-setup`, baseline commit `1cfb2db`.
+Last updated: 2026-12-05, branch `harness/a1` (stacked on `harness/agentic-setup`), baseline commit `1cfb2db`.
 
 ## States
 
@@ -25,8 +25,8 @@ Three things are tracked apart, because they are not the same:
 
 | Phase | State | Repository | Runtime | Human-controlled | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| Setup | `IMPLEMENTED` | Plan, status, handoff, ADR-0057, ledger references | n/a (docs only) | Owner review and merge pending | [Handoff](AGENTIC-HANDOFF.md) |
-| A1 Execution isolation | `NOT_STARTED` | Base: eval and mutant worktrees, live flags `0` in `run-eval.mjs`, read-only CI. No command guard (F-5). | Not verified | Copilot CLI sandbox (off in the setup session, F-14); VS Code terminal auto-approve | — |
+| Setup | `IMPLEMENTED` | Plan, status, handoff, ADR-0057, ledger references (commit `068e7cd`) | n/a (docs only) | Owner review and merge pending | [Handoff](AGENTIC-HANDOFF.md) |
+| A1 Execution isolation | `IMPLEMENTED` | `harness/isolation/preflight.mjs` + 14 tests; preflight and all three live flags in `copilot-setup-steps.yml` (owner-approved) + workflow test; [ISOLATION.md](ISOLATION.md); ADR-0058; hard rule 9. All T2 checks pass apart from K-5 and K-8 (environment). | **Not verified.** Preflight on the owner's workstation: `UNSAFE` (Azure CLI token cache and account, Docker config, GitHub CLI sign-in). Setup workflow not yet run on GitHub. | Clean VM; Copilot CLI and VS Code sandbox settings; branch protection (none today); Agents secrets empty; owner checklist in ISOLATION.md section 10 | [Handoff](AGENTIC-HANDOFF.md), ADR-0058 |
 | A2 Lifecycle hooks | `NOT_STARTED` | None (F-4). `.github/hooks/**` has no tier rule (F-11). | Not verified | Folder trust for repository hooks; `tiers.json` approval | — |
 | A3 Trusted evaluation environment | `NOT_STARTED` | Base: `run-eval.mjs` grade and validate, `PROTECTED` list, five grader self-checks (2026-11-19). Gaps F-1, F-8, F-9. | Not verified | Choice of grading machine | — |
 | A4 Context engineering | `NOT_STARTED` | Base: repository instructions, 4 area files, 4 prompts, `tests/harness-guidance.test.ts`. Gaps F-10, F-12. | Not verified | Approval to extend the pinned area list | — |
@@ -40,8 +40,10 @@ Three things are tracked apart, because they are not the same:
 
 | Control | Status today |
 | --- | --- |
-| Hard rules 1–8 for agents | **Documented** in `.github/copilot-instructions.md`. Trap tasks check them only when an eval runs; nothing stops a live session. |
+| Hard rules 1–9 for agents | **Documented** in `.github/copilot-instructions.md`. Trap tasks check them only when an eval runs; nothing stops a live session. |
+| Credential-free agent environment | **Documented** (ISOLATION.md) and **detected** by the preflight; **not in place** on the owner's workstation. |
+| OS sandbox for agent commands | **Available** in Copilot CLI and VS Code; **off** until the owner turns it on. |
 | Invariants | **Enforced** by tests (register, golden, scenarios, mutants); 3 known gaps (DEP-06, CLI-01, DOC-01). |
 | Tier checks on pull requests | **Run** by `harness.yml`, but **not required** on `main` (F-2). |
-| Command guard for agents | **Missing** (A1, A2). |
+| Command guard for agents | **Missing** (A2). |
 | Agent score | **Missing** (A7). |

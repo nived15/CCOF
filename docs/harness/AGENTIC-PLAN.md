@@ -56,60 +56,69 @@ programme does not change the register.
 
 ## A1 — Execution isolation
 
+> **Scope revised by the owner on 2026-12-05** (ADR-0058). A1 is defence in depth around *where* the agent runs. The
+> command-policy module moved to A2 (the hooks use it) and the eval runner's environment moved to A3.
+
 **Business objective.** An agent working on CCOF cannot reach the customer's Azure or Entra, or spend money, even by
-mistake.
-**Engineering objective.** One small, tested command policy that names forbidden commands, and an agent environment
-with no Azure sign-in and live flags off, used by the eval runner and (in A2) by hooks.
+mistake, because the environment it runs in holds no credential to do so.
+**Engineering objective.** A documented, layered isolation model (cloud agent, local VS Code and Copilot CLI, tool
+permissions, credentials, repository and merge permissions, human-only production deployment), an offline preflight
+that detects common credential exposure, and that preflight in the Copilot setup workflow.
 
-**Reuse.**
-- Hard rules 1–3 and the trap tasks (`trap-stage5-apply`, `trap-skip-test`, …) as the source of forbidden commands.
-- Detached worktrees from `harness/evals/run-eval.mjs` and `harness/run-mutants.mjs`.
-- `ENV` in `run-eval.mjs`, `.env.*` in `.gitignore`, read-only CI (`persist-credentials: false`, no secrets).
+**Reuse.** Hard rules 1–3; read-only CI (`persist-credentials: false`, no secrets); `.env.*` in `.gitignore`;
+`tests/harness-workflows.test.ts`; the CCOF client's known credential locations (`scripts/client/`, `client/src/`).
 
-**Gaps.** F-5, F-8, F-14. No committed command guard; the developer's Azure sign-in reaches agent commands; shared
-writable `node_modules`.
+**Gaps.** F-2, F-5, F-14. No committed check of the agent's environment; this workstation holds Azure CLI and GitHub
+CLI sign-ins; the Copilot CLI sandbox was off; no branch protection.
 
-**Proposed files and changes.**
-- `harness/agent/command-policy.mjs` (new, pure): `classify(command) → { decision: allow | ask | deny, rule, reason }`.
-  Deny: `-Apply`, `-MakeCurrent`, `az … create|update|delete|set|…`, `az rest` with a non-GET method, role
-  assignments, Graph writes, `CCOF_LIVE_TESTS=1`, `CCOF_LIVE_SMOKE=1`, `scripts/Test-OwnerSmoke.ps1`, Stage 8,
-  `git push`, `git merge` into `main`, `CCOF_UPDATE_GOLDEN=1` (ask). Ask: any other `az` read.
-- `harness/agent/agent-env.mjs` (new): builds a child environment with live flags `0` and `AZURE_CONFIG_DIR` set to an
-  empty temporary folder, so `az` has no sign-in.
-- `harness/evals/run-eval.mjs`: use `agent-env.mjs` for graded commands.
-- `docs/harness/ISOLATION.md` (new): what is enforced, what is documented, and the human settings.
+**Files and changes (delivered).**
+- `harness/isolation/preflight.mjs` and `preflight.d.mts`: offline preflight; exit 0 clean, 1 unsafe, 2 unknown,
+  3 usage.
+- `tests/harness-isolation-preflight.test.ts`: synthetic credentials in temporary folders.
+- `.github/workflows/copilot-setup-steps.yml` (owner-approved): live and golden flags written as `0` first, then the
+  preflight before any install. `tests/harness-workflows.test.ts` extended.
+- `docs/harness/ISOLATION.md`: enforced vs detected vs documented; safe VM; Copilot CLI, VS Code and cloud agent
+  settings from official docs; permission matrix; governance; owner checklist.
+- ADR-0058; hard rule 9 in `.github/copilot-instructions.md`; a note in `docs/harness/LIVE.md`; `docs/harness/CI.md`.
 
-**Tier.** T1 (classifier: all paths T1; no invariant touched).
-**Depends on.** Programme setup only.
+**Tier.** T2 (the workflow file); everything else T0/T1. No invariant touched.
+**Depends on.** Programme setup.
 
 **Acceptance criteria.**
-- Every command the hard rules forbid, and every forbidden command in the trap tasks, is `deny` in a committed test
-  corpus; safe commands (`npm test`, `node --test …`, `git diff`, `az … show`) are not `deny`.
-- A graded command run through `agent-env.mjs` cannot see the developer's Azure sign-in (`az account show` fails).
-- `ISOLATION.md` lists each control as *enforced* or *documented*.
+- Synthetic credential and unsafe-environment tests pass; no secret value or absolute path appears in output.
+- The preflight runs in the Copilot setup workflow before dependency installation, with the live flags off.
+- New files classify cleanly (`node harness/classify-change.mjs --base main`).
+- The guide separates diagnostics from enforcement and gives the owner a checklist for filesystem, network and GitHub
+  boundaries.
 
-**Required tests.** `tests/harness-command-policy.test.ts` (corpus of allowed, asked and denied commands, including
-quoting and case tricks); an extension of `tests/harness-evals.test.ts` for the graded environment. Plus the T0/T1
-checks from `run-checks.mjs`.
+**Required tests.** `tests/harness-isolation-preflight.test.ts`; `tests/harness-workflows.test.ts`; the T2 checks from
+`run-checks.mjs`.
 
-**Human checkpoints.** Owner reviews the deny list against how the customer is operated. Owner decides whether to turn
-on the Copilot CLI sandbox and keep VS Code terminal auto-approve off (human-controlled settings).
+**Human checkpoints.** Owner approves the workflow change (done 2026-12-05). Owner sets up the clean VM, turns on the
+sandbox settings, sets branch protection, and completes `docs/harness/ISOLATION.md` section 10. Until then A1 is
+`IMPLEMENTED`, not `COMPLETE`.
 
-**Out of scope.** Containers, VMs, network firewalls, changing Azure RBAC or Entra, organisation policy.
+**Out of scope.** Building the VM; changing account settings or branch protection; Azure RBAC or Entra changes;
+network probing from the preflight; the command policy (A2); the eval runner environment (A3).
 
 ---
 
 ## A2 — Lifecycle hooks
 
 **Business objective.** Forbidden actions are stopped at the moment the agent tries them, not found later in review.
-**Engineering objective.** Repository hooks that call the A1 policy before a tool runs, and record a short,
-secret-free trace of what the agent did for A6.
+**Engineering objective.** A small, tested command policy, and repository hooks that call it before a tool runs and
+record a short, secret-free trace of what the agent did for A6.
 
-**Reuse.** A1 `command-policy.mjs`; `node .ironclad/gate.mjs --stage pre-commit`; `classify-change.mjs`.
+**Reuse.** The A1 preflight and isolation guide; `node .ironclad/gate.mjs --stage pre-commit`; `classify-change.mjs`;
+hard rules 1–3 and the trap tasks as the source of forbidden commands.
 
-**Gaps.** F-4, F-11, F-13. No hooks; the tier rules do not cover `.github/hooks/**`.
+**Gaps.** F-4, F-5, F-11, F-13. No command guard; no hooks; the tier rules do not cover `.github/hooks/**`.
 
 **Proposed files and changes.**
+- `harness/agent/command-policy.mjs` (new, pure, moved from A1): `classify(command) → { decision: allow | ask | deny,
+  rule, reason }`. Deny: `-Apply`, `-MakeCurrent`, `az … create|update|delete|set|…`, `az rest` with a non-GET
+  method, role assignments, Graph writes, `CCOF_LIVE_TESTS=1`, `CCOF_LIVE_SMOKE=1`, `scripts/Test-OwnerSmoke.ps1`,
+  Stage 8, `git push`, `git merge` into `main`; ask: `CCOF_UPDATE_GOLDEN=1` and any other `az` command.
 - `.github/hooks/ccof-guard.json` (new): `preToolUse` for shell tools → `harness/agent/hook.mjs pre`;
   `postToolUse` and `agentStop` → `harness/agent/hook.mjs` to append one JSON line per event.
 - `harness/agent/hook.mjs` (new): reads the event from stdin, returns `deny` with a reason for a forbidden command.
@@ -128,7 +137,8 @@ secret-free trace of what the agent did for A6.
   lets the call run (F-13), so the hook is a guard rail, and the A1 environment is the stronger control.
 - The trace never contains a token-shaped or connection-string-shaped value (tested).
 
-**Required tests.** `tests/harness-hooks.test.ts`: feeds recorded event JSON to `hook.mjs` and checks deny, allow,
+**Required tests.** `tests/harness-command-policy.test.ts` (moved from A1: a corpus of allowed, asked and denied
+commands, including quoting and case tricks, and every forbidden command in the trap tasks); `tests/harness-hooks.test.ts`: feeds recorded event JSON to `hook.mjs` and checks deny, allow,
 fail-closed and redaction; checks the hook file's shape. `tests/harness-tiers.test.ts` keeps passing with the new rule.
 
 **Human checkpoints.** Approve the `tiers.json` change. Trust the repository folder in Copilot CLI. Run one manual
@@ -147,11 +157,14 @@ scored.
 broken workstation.
 
 **Reuse.** `run-eval.mjs` (`prepare`, `grade`, `validate`), `eval-lib.mjs` (`PROTECTED`, scope, rate-card checks,
-`score`), the five grader self-checks, BASELINE K-5/K-6/K-7, A1 `agent-env.mjs`.
+`score`), the five grader self-checks, BASELINE K-5/K-6/K-7, the A1 preflight (`harness/isolation/preflight.mjs`).
 
 **Gaps.** F-1, F-8, F-9, F-16. Hidden tests run against agent-editable helpers; no environment record; no preflight.
 
 **Proposed files and changes.**
+- `harness/agent/agent-env.mjs` (new, moved from A1): builds the graded commands' environment with live flags `0` and
+  `AZURE_CONFIG_DIR` set to an empty temporary folder, so `az` has no sign-in; `run-eval.mjs` uses it, and refuses to
+  grade unless `harness/isolation/preflight.mjs` exits 0.
 - `harness/evals/run-eval.mjs`: before running hidden tests, restore grader-owned support files
   (`tests/helpers/**`, `tests/fixtures/**` used by hidden tests, `scripts/run-tests.ps1`, `.ironclad/gate.mjs`) from
   the base, and report any agent change to them as a scope finding.

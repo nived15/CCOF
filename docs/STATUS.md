@@ -1,5 +1,19 @@
 # Current work
 
+## Agentic A1: execution isolation (2026-12-05)
+
+**Active packet:** A1 only, on branch `harness/a1` (stacked on `harness/agentic-setup`). State: `IMPLEMENTED`, not
+complete.
+
+- Offline isolation preflight `harness/isolation/preflight.mjs` (14 tests), run by the Copilot setup workflow before
+  any install, with `CCOF_LIVE_TESTS`, `CCOF_LIVE_SMOKE` and `CCOF_UPDATE_GOLDEN` set to `0` (owner-approved
+  workflow change). Guide `docs/harness/ISOLATION.md`, ADR-0058, hard rule 9.
+- Checks: T2 run, 10 of 12 pass; `npm test` fails only on K-5, and the admin suite only on new **K-8** (a test builds
+  a path from `URL.pathname`, so a checkout path with spaces fails; 220/220 from a path without spaces).
+- The owner's workstation preflight is `UNSAFE` (Azure CLI and GitHub CLI sign-ins). Branch protection on `main` is
+  still not set.
+- **Owner:** the verification checklist in `docs/harness/ISOLATION.md` section 10. Next phase: A2, after review.
+
 ## Agentic engineering programme: setup (2026-12-05)
 
 **Active packet:** programme setup only, on branch `harness/agentic-setup` from `main` `1cfb2db`. No phase A1–A9 is

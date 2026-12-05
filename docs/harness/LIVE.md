@@ -1,5 +1,9 @@
 # Live checks (harness Part C)
 
+> **Changed by ADR-0058 (2026-12-05).** The agent's environment holds no Azure credential, not even read-only. From
+> agentic phase A1 on, Copilot writes the read-only commands as well, and the production operator runs them from the
+> separate admin environment (`docs/harness/ISOLATION.md`). The L1 record below is kept as it happened.
+
 Live work follows `docs/harness/BUILD-PLAN.md` Part C. **Copilot runs read-only commands only after you approve each
 one.** Copilot writes the commands for `-Apply`, `-MakeCurrent`, Stage 8, `scripts/Test-OwnerSmoke.ps1` and anything
 paid; you run them. Raw output stays in `.env.live-lab/` or `.env.live-customer/` (gitignored), and only summaries

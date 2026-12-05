@@ -1,5 +1,25 @@
 # Change log
 
+## 2026-12-05 — Agentic A1: execution isolation
+
+- Add `harness/isolation/preflight.mjs`, an offline check of the agent's environment. It reports credential and
+  identity variables (by name only), credential caches (by existence only, never opened), and live or golden flags
+  that are on. It prints only base-relative paths. Exit codes: 0 clean, 1 unsafe, 2 unknown (a path could not be
+  inspected), 3 usage. Every report says it is a diagnostic, not proof of isolation.
+- Add `tests/harness-isolation-preflight.test.ts` (14 tests, synthetic credentials in temporary folders). Three of
+  them came from a code review that found fail-open cases (a linked credential folder, a cased twin hiding a flag, a
+  missing home folder); each failed before its fix.
+- `.github/workflows/copilot-setup-steps.yml` (owner-approved): set `CCOF_LIVE_TESTS`, `CCOF_LIVE_SMOKE` and
+  `CCOF_UPDATE_GOLDEN` to `0` first, then run the preflight before any install. Permissions unchanged
+  (`contents: read`). `tests/harness-workflows.test.ts` gains a test for the order and all three flags.
+- Add `docs/harness/ISOLATION.md`: what is enforced and what only detects; the clean-VM setup; Copilot CLI, VS Code
+  and cloud agent settings checked against their documentation; the permission matrix; repository governance as read
+  on 2026-12-05; the owner's verification checklist.
+- Add ADR-0058 and hard rule 9 (isolated, credential-free environment). `docs/harness/LIVE.md`: read-only live
+  commands are now run by the operator. `docs/harness/CI.md` describes the new setup steps.
+- No runtime, contract or invariant change. A1 is implemented; it is not complete until the owner verifies the real
+  boundaries.
+
 ## 2026-12-05 — Agentic engineering programme: setup
 
 - Add `docs/harness/AGENTIC-PLAN.md`: nine phases, A1 to A9, that improve the agent system (isolation, hooks, a

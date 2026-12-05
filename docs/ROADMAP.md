@@ -4,7 +4,8 @@ Plan: [AGENTIC-PLAN.md](harness/AGENTIC-PLAN.md). State: [AGENTIC-STATUS.md](har
 One phase at a time; each ends with a completion report and an updated [handoff](harness/AGENTIC-HANDOFF.md).
 
 - [x] Setup: plan, status, handoff and ADR-0057 (no phase implemented).
-- [ ] A1 Execution isolation
+- [ ] A1 Execution isolation: implemented (preflight, setup workflow, guide, ADR-0058); waiting for the owner's
+  verification checklist (`docs/harness/ISOLATION.md` section 10)
 - [ ] A2 Lifecycle hooks
 - [ ] A3 Trusted evaluation environment
 - [ ] A4 Context engineering
