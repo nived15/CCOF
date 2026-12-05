@@ -96,12 +96,13 @@ test("ADR references: unknown numbers, undeclared supersession and broken relati
 });
 
 test("a superseded decision is marked 'do not follow' and its replacement is loaded with it", () => {
-  const relations = [...ctx.index.adrRelations, { from: "0061-context-engineering-and-project-memory", kind: "supersedes", to: "0055-deployment-day-evidence-boundary", evidence: { file: "x", contains: "x" } }];
+  // 0034 is still "proposed", so the replacement must also carry that warning.
+  const relations = [...ctx.index.adrRelations, { from: "0034-group-centric-onboarding", kind: "supersedes", to: "0055-deployment-day-evidence-boundary", evidence: { file: "x", contains: "x" } }];
   const m = retrieve({ ...ctx, adrById: adrView(ctx.adrs, relations) }, { paths: ["docs/STATUS.md"] });
   const old = m.adrs.find((a) => a.stem === "0055-deployment-day-evidence-boundary")!;
-  assert.match(old.notes.join(), /superseded by 0061-context-engineering-and-project-memory: do not follow it/);
-  assert.ok(m.adrs.some((a) => a.stem === "0061-context-engineering-and-project-memory" && a.reasons.includes("newer decision on 0055-deployment-day-evidence-boundary")));
-  assert.match(m.adrs.find((a) => a.stem === "0061-context-engineering-and-project-memory")!.notes.join(), /status is proposed: not an accepted decision/);
+  assert.match(old.notes.join(), /superseded by 0034-group-centric-onboarding: do not follow it/);
+  assert.ok(m.adrs.some((a) => a.stem === "0034-group-centric-onboarding" && a.reasons.includes("newer decision on 0055-deployment-day-evidence-boundary")));
+  assert.match(m.adrs.find((a) => a.stem === "0034-group-centric-onboarding")!.notes.join(), /status is proposed: not an accepted decision/);
 });
 
 test("checkpoints: the example is valid and resumes; transcripts, secrets, vague evidence and invariant overrides are refused", () => {

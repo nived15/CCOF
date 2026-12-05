@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-05 — Agentic A4 merged to main
+
+- The owner had A4 (`40d28fd`) pushed to `main` as a fast-forward from `c8d2064`. ADR-0061 is accepted.
+  Runtime loading of the area files is still to be verified (`docs/harness/CONTEXT.md` section 9).
+
 ## 2026-12-05 — Agentic A4: context engineering and project memory
 
 - **Area instructions:** eight new files in `.github/instructions/` (resolver, sync, contracts, admin API, admin UI,

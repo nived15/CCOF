@@ -25,7 +25,7 @@ Operators follow these pages at the customer. A wrong command in a guide is a pr
 ## Decisions
 
 - ADR-0055: deployment-day evidence and client support claims.
-- ADR-0061 (proposed until merged): how context and project memory are kept; ADR numbering and the shared 0048.
+- ADR-0061: how context and project memory are kept; ADR numbering and the shared 0048.
 
 ## Past mistakes
 

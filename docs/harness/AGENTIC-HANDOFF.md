@@ -19,8 +19,8 @@ until the owner says so.
 | Item | Value |
 | --- | --- |
 | Baseline commit | `c8d20647df1293fd2e7c34fb5a3d7dc1915f3084` (`main`, equal to `origin/main` at the start) |
-| Branch | `harness/a4` (local only, not pushed) |
-| A4 commit | One local commit on `harness/a4` (see `git log main..harness/a4`); not pushed, not merged |
+| Branch | `harness/a4`, now merged to `main` |
+| A4 commit | `40d28fd`, merged to `main` by the owner on 2026-12-05 (fast-forward `c8d2064..40d28fd`, pushed) |
 | Tier | T2 (classifier: 40+ files, all matched one rule; the `harness/evals` trailer change makes it T2). Application invariants touched: none |
 | Date | 2026-12-05 |
 
@@ -57,7 +57,7 @@ ran freely, so the repository hooks were **not active** in this Copilot CLI sess
 - **Evals:** `stripTrailers` in `eval-lib.mjs`, used by `agentPrompt` in `grader.mjs`; task files unchanged.
 - **Tests:** `tests/harness-guidance.test.ts` (11 tests), `tests/harness-context.test.ts` (15 tests, new), one new
   test in `tests/harness-evals-units.test.ts`.
-- **Docs:** `docs/harness/CONTEXT.md` (new), ADR-0061 (proposed until merged), `GUIDANCE.md`, number notes in both
+- **Docs:** `docs/harness/CONTEXT.md` (new), ADR-0061 (accepted at the merge), `GUIDANCE.md`, number notes in both
   0048 ADRs, the A4 "As built" in the plan, EVALS.md (trailers), status, STATUS, CHANGELOG, ROADMAP.
 - **Working memory for this task:** `.env.agent/checkpoints/a4-context.json` (local); the committed copy is
   `harness/context/checkpoint.example.json`.

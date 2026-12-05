@@ -1,6 +1,6 @@
 # ADR-0061: Context engineering and project memory for agents
 
-Status: proposed, 2026-12-05 (the owner approved the A4 scope and each protected change; becomes accepted when the owner merges it). Phase: agentic A4
+Status: accepted, 2026-12-05 (merged to `main` by the owner at `40d28fd`). Runtime loading of the area files is still to be verified (CONTEXT.md section 9). Phase: agentic A4
 (`docs/harness/AGENTIC-PLAN.md`). Runtime effect on Copilot sessions is still to be measured (A7, A8).
 
 ## Problem

@@ -2,9 +2,9 @@
 
 ## Agentic A4: context engineering and project memory (2026-12-05)
 
-**Active packet:** A4 only, branch `harness/a4` from `c8d2064`; not merged. State: `IMPLEMENTED`, not complete. Built
+**Active packet:** A4 only; merged to `main` at `40d28fd` (owner, 2026-12-05). State: `IMPLEMENTED`, not complete. Built
 under a **recorded offline-only isolation exception** (owner decision for A4; the preflight is still `UNSAFE`): no
-`az`, no `gh`, no network except documentation, no push, no Copilot session (ADR-0061, proposed until merged).
+`az`, no `gh`, no network except documentation, no push, no Copilot session (ADR-0061).
 
 - **Areas:** 12 files in `.github/instructions/` (new: resolver, sync, contracts, admin API, admin UI, client,
   analytics, harness; restructured: gateway, money, staged, docs). Each has Purpose, Invariants, Key files,
